@@ -347,7 +347,93 @@ def public_cert(meta: dict) -> dict:
     m["profile_name"] = meta.get("profile", {}).get("profile_name", "")
     m["team"] = meta.get("profile", {}).get("team_identifier", "")
     m["status"] = meta.get("status", "")
+    rev = REVOCATION.get(meta.get("id", "")) or {}
+    m["revoked"] = rev.get("revoked")          # True / False / None (chưa rõ)
+    m["revocation_detail"] = rev.get("detail", "")
     return m
+
+# ---------------------------------------------------------------- revocation (Apple OCSP)
+REVOCATION_PATH = DATA / "revocation.json"
+REVOCATION: dict = {}
+
+def _issuer_der(url: str) -> bytes:
+    import urllib.request
+    cache = WORK_DIR / "issuers"
+    cache.mkdir(parents=True, exist_ok=True)
+    p = cache / (url.rstrip("/").rsplit("/", 1)[-1] or "issuer.der")
+    if p.exists():
+        return p.read_bytes()
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "ipa-signer"}), timeout=20) as r:
+        der = r.read()
+    p.write_bytes(der)
+    return der
+
+def ocsp_check(meta: dict) -> dict:
+    """Hỏi OCSP của Apple: cert còn hạn / đã bị thu hồi chưa."""
+    import urllib.request
+    from cryptography import x509
+    from cryptography.hazmat.backends import default_backend
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.x509 import ocsp
+    now = datetime.now(timezone.utc)
+    out = {"revoked": None, "detail": "", "checked_at": now_iso()}
+    try:
+        exp = datetime.fromisoformat((meta.get("cert", {}).get("not_after") or "").replace("Z", "+00:00"))
+        if exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
+        if exp < now:
+            return {**out, "detail": f"hết hạn {exp:%Y-%m-%d}"}
+        pw = dec_pw(meta["password_enc"])
+        _, cert, _ = load_p12((CERTS_DIR / meta["id"] / "cert.p12").read_bytes(), pw)
+        ocsp_url = ca_url = ""
+        for ad in cert.extensions.get_extension_for_class(x509.AuthorityInformationAccess).value:
+            if ad.access_method == x509.AuthorityInformationAccessOID.OCSP:
+                ocsp_url = ad.access_location.value
+            elif ad.access_method == x509.AuthorityInformationAccessOID.CA_ISSUERS:
+                ca_url = ad.access_location.value
+        if not ocsp_url or not ca_url:
+            return {**out, "detail": "thiếu OCSP/CA URL"}
+        issuer = x509.load_der_x509_certificate(_issuer_der(ca_url), default_backend())
+        req = ocsp.OCSPRequestBuilder().add_certificate(cert, issuer, hashes.SHA1()).build()
+        http_req = urllib.request.Request(
+            ocsp_url, data=req.public_bytes(serialization.Encoding.DER),
+            headers={"Content-Type": "application/ocsp-request", "User-Agent": "ipa-signer"})
+        with urllib.request.urlopen(http_req, timeout=20) as r:
+            resp = ocsp.load_der_ocsp_response(r.read())
+        st = resp.certificate_status.name
+        if st == "REVOKED":
+            when = getattr(resp, "revocation_time_utc", None) or getattr(resp, "revocation_time", None)
+            return {**out, "revoked": True, "detail": f"thu hồi {when:%Y-%m-%d}" if when else "đã thu hồi"}
+        if st == "GOOD":
+            return {**out, "revoked": False}
+        return {**out, "detail": st.lower()}
+    except Exception as e:
+        return {**out, "detail": f"lỗi kiểm tra: {e.__class__.__name__}"}
+
+def load_revocation():
+    global REVOCATION
+    try:
+        REVOCATION = json.loads(REVOCATION_PATH.read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError):
+        REVOCATION = {}
+
+def save_revocation():
+    try:
+        tmp = REVOCATION_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(REVOCATION, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(REVOCATION_PATH)
+    except OSError:
+        pass
+
+def refresh_revocation():
+    """Chạy nền lúc khởi động: cập nhật trạng thái thu hồi cho mọi cert."""
+    load_revocation()
+    for meta in list_meta(CERTS_DIR):
+        res = ocsp_check(meta)
+        REVOCATION[meta["id"]] = res
+        save_revocation()
+        print(f"revocation: {meta.get('name', meta['id'])[:40]} -> "
+              f"{'REVOKED' if res['revoked'] else 'GOOD' if res['revoked'] is False else '?'} {res['detail']}")
+
 
 # ---------------------------------------------------------------- signing
 JOBS: dict = {}
@@ -883,6 +969,7 @@ def main():
     for d in (APPS_DIR, CERTS_DIR, SIGNED_DIR, WORK_DIR):
         d.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=_purge_loop, daemon=True).start()
+    threading.Thread(target=refresh_revocation, daemon=True).start()
     if not CONFIG_PATH.exists():
         save_config(load_config())
     seed_from_input()
