@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<title>ESign &amp; KSign — phần dưới khoindvn.io.vn</title>
+<style>
+:root{--bg:#0b0b0f;--card:#17171d;--line:#2a2a34;--txt:#f2f2f5;--mut:#9a9aa6;--acc:#0a84ff}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:16px 14px 48px}
+.wrap{max-width:760px;margin:0 auto} h1{font-size:21px;margin:6px 0 2px} h2{font-size:16px;margin:22px 0 8px}
+.sub,.m,.hint{color:var(--mut);font-size:13px;line-height:1.55} .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.t{font-weight:700;font-size:16px} .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{flex:1;text-align:center;background:#1e1e26;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;text-decoration:none}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+code{background:#26262f;padding:1px 5px;border-radius:6px;font-size:12px;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:13px} td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tải ESign &amp; KSign iPA</h1>
+  <div class="sub">Phần dưới của khoindvn.io.vn/install — tải app ký về máy để ký trực tiếp trên iPhone. Số liệu dưới đây là số đo từ file thật trên GitHub của họ (21/12/2026), không phải số trên web họ ghi.</div>
+
+  <div class="card">
+    <div class="t">ESign iOS Sideload</div>
+    <div class="m">v2.0 · build 1 · 9,806,343 bytes (9.4 MB) · iOS 14.0+ · arm64<br>
+    Bundle ID: <code>p3.xyz.yyyue.esign</code> · Đã có embedded.mobileprovision (bản ký sẵn)<br>
+    SHA-256: <code>e0b9db21cbcf1f79422044b4c34589f906f15e17cf8b217159c1008106a332a7</code></div>
+    <div class="hint">Trang gốc ghi “v5.0.2 · ~12.4 MB · iOS 12.0+” — file release thực tế không khớp các số này.</div>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/khoindvn/khoindvn.github.io/releases/download/ipa/ESign.ipa" target="_blank" rel="noopener">Tải bản IPA (iOS)</a>
+      <a class="btn" href="https://muacert.com" target="_blank" rel="noopener">Mua chứng chỉ tại muacert.com</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="t">KSign iOS Sideload</div>
+    <div class="m">v1.6 · build 1 · 16,067,017 bytes (15.3 MB) · iOS 16.0+ · arm64<br>
+    Bundle ID: <code>nya.asami.ksign</code> · Chưa có embedded.mobileprovision (cần ký/ghép nối khi cài)<br>
+    SHA-256: <code>5b8cd8451f0ca279f6d6c3c350046548a551e94037913bcf251cea15ddc7c4b9</code></div>
+    <div class="hint">Trang gốc ghi “v1.5.1 · ~8.6 MB” — file release thực tế không khớp các số này.</div>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/khoindvn/khoindvn.github.io/releases/download/ipa/KSign.ipa" target="_blank" rel="noopener">Tải bản IPA (iOS)</a>
+      <a class="btn" href="https://muacert.com" target="_blank" rel="noopener">Mua chứng chỉ tại muacert.com</a>
+    </div>
+  </div>
+
+  <h2>Danh sách cài đặt (mẫu khoindvn, thay bằng IPA của bạn)</h2>
+  <div class="card">
+    <div class="hint" style="margin-bottom:8px">Đúng mẫu danh sách của khoindvn, nhưng dòng INSTALL cài <b>IPA của bạn</b> đã ký với cert tương ứng, qua OTA manifest. Mở trang này trên iPhone qua server (HTTPS) để nút hoạt động.</div>
+    <table>
+      <thead><tr><th>Ứng dụng</th><th>Chứng chỉ</th><th></th></tr></thead>
+      <tbody id="installRows">
+        <tr><td colspan="3" class="hint">Đang tải danh sách bản đã ký…</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" id="installNote" style="margin-top:10px;line-height:1.55"></p>
+  </div>
+
+<script>
+(async () => {
+  const tbody = document.getElementById('installRows');
+  const note = document.getElementById('installNote');
+  const otherCerts = ['NongHyup Agribusiness', 'Ecolab', 'Chengdu Railway', 'Viet Nam Rubber'];
+  const disabled = '<span class="btn" style="display:inline-block;opacity:.45;pointer-events:none">INSTALL</span>';
+  let rows = '';
+  let base = location.origin;
+  let apiOK = false;
+  try {
+    const h = await (await fetch('/api/health')).json();
+    if (h.base_url) base = h.base_url.replace(/\/$/, '');
+    const list = await (await fetch('/api/signed')).json();
+    apiOK = true;
+    for (const s of (list.signed || [])) {
+      const manifest = base + '/files/' + s.id + '/manifest.plist';
+      const itms = 'itms-services://?action=download-manifest&url=' + encodeURIComponent(manifest);
+      const appName = (s.title || s.bundle_id || 'App') + '';
+      rows += '<tr><td><b>' + appName.replace(/[<>&]/g, '') + '</b><br><span class="hint">' + (s.bundle_id || '') + ' · v' + (s.version || '') + '</span></td>' +
+              '<td><b>' + (s.cert_cn || '').replace(/[<>&]/g, '') + '</b><br><span class="hint">' + (s.profile_name || '') + '</span></td>' +
+              '<td><a class="btn primary" href="' + itms + '" style="text-decoration:none;display:inline-block">INSTALL</a></td></tr>';
+    }
+    if (!rows) rows = '<tr><td colspan="3" class="hint">Chưa có bản IPA nào được ký. Vào web ký (tab Ứng dụng → Ký ứng dụng) trước.</td></tr>';
+  } catch (e) {
+    rows = '<tr><td><b>IPA của bạn</b></td><td><b>Yonsei Medical</b></td><td>' + disabled + '</td></tr>';
+    note.textContent = 'Trang đang mở ngoài server (file://) nên không đọc được danh sách bản đã ký và không tạo được link OTA. Mở qua server (ví dụ https://….trycloudflare.com/dns-test) trên iPhone để nút INSTALL hoạt động.';
+  }
+  for (const c of otherCerts) {
+    rows += '<tr><td><b>IPA của bạn</b></td><td><b>' + c + '</b><br><span class="hint">Cần file .p12 + .mobileprovision của tổ chức này mới ký được</span></td><td>' + disabled + '</td></tr>';
+  }
+  tbody.innerHTML = rows;
+  if (apiOK) note.innerHTML = 'Các dòng có INSTALL bấm được là những bản bạn đã ký trên server này (cert của bạn). Các dòng còn lại là cert free trong danh sách khoindvn: muốn cài IPA của bạn bằng chúng, bạn cần có đúng cặp .p12 + .mobileprovision rồi thêm vào tab Chứng chỉ. Apple thu hồi cert là mọi app ký bằng cert đó chết theo — DNS profile chỉ trì hoãn việc phát hiện, không cứu được cert.<br><br><b>Lưu ý:</b> nếu bạn mở trang này trên máy tính rồi copy link sang iPhone, hãy đặt <b>Base URL HTTPS</b> (URL tunnel) trong tab Cài đặt trước, nếu không link INSTALL sẽ trỏ về 127.0.0.1 và iPhone không tải được.';
+})();
+</script>
+
+  <h2>Cài đặt bằng a-Shell mini (K-Sign trên iOS 27)</h2>
+  <div class="card">
+    <p class="m" style="margin:4px 0">Theo trang gốc, cách cài K-Sign trên iOS 27 không cần máy tính gồm 3 bước: <b>(1)</b> tải a-Shell mini + LocalDevVPN từ App Store, bật Wi-Fi và Developer Mode, mở LocalDevVPN và nhấn Connect; <b>(2)</b> chạy trình cài đặt của họ trong a-Shell mini (trang gốc dùng một lệnh curl chạy script từ máy chủ của họ — chi tiết xem <a href="https://khoindvn.io.vn/#bypass" target="_blank" rel="noopener" style="color:var(--acc)">khoindvn.io.vn/#bypass</a>); <b>(3)</b> ghép nối Developer Mode bằng mã 6 số, đăng nhập Apple Account nếu được hỏi, và giữ nguyên màn hình a-Shell mini tới khi thấy thông báo đã cài xong.</p>
+    <p class="hint">Cảnh báo: bước (2) chạy script từ máy chủ bên thứ ba — tức là cho mã chưa kiểm chứng thực thi trên máy bạn. Trang này chỉ mô tả lại cách trang gốc làm, không tích hợp và không khuyến khích chạy. Với web ký của bạn, không cần a-Shell/LocalDevVPN: ký bằng chứng chỉ của bạn ngay trên web rồi cài OTA qua Safari.</p>
+  </div>
+
+  <h2>Phần còn lại của trang gốc (để đối chiếu)</h2>
+  <div class="card"><table>
+    <tr><th>Thành phần</th><th>Trên khoindvn.io.vn</th></tr>
+    <tr><td>Chứng chỉ để ký</td><td>Bán tại muacert.com (50k) — không có danh sách cert free công khai ngay trên web; thông báo cert/slot nằm ở Telegram/Discord</td></tr>
+    <tr><td>DNS profile</td><td>Có nút “Tải xuống Cấu hình DNS (Bắt buộc)” (.mobileconfig) ở mục Dịch vụ &amp; Liên kết</td></tr>
+    <tr><td>File IPA ESign/KSign</td><td>Host trên GitHub Releases của khoindvn/khoindvn.github.io, nút tải trên web chỉ là JS chuyển hướng tới đó</td></tr>
+    <tr><td>Trang dự phòng</td><td>khoindvn.github.io</td></tr>
+  </table></div>
+
+  <div class="hint">File thuộc bên thứ ba: web này chỉ đặt link + ghi hash để bạn đối chiếu, không lưu lại file. Tự chịu mọi rủi ro khi cài app/chạy script lạ.</div>
+</div>
+</body>
+</html>
