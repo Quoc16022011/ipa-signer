@@ -4704,3 +4704,777 @@
 {"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:22:41Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
 {"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:22:42Z","message":"Register tunnel error from server side"}
 {"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:22:42Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:02Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:02Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:02Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:23:08Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:08Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:23:08Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:23:12Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:12Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:23:12Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:23:26Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:26Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:23:26Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:37Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:37Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:37Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:37Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:38Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:38Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:23:47Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:47Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:23:47Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:23:52Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:23:52Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:24:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:24:03Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:24:03Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:24:07Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:07Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:24:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:16Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:24:17Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:17Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:24:19Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:24:19Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:24:19Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:25Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:24:25Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:25Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:24:39Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:24:39Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:24:39Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:54Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:24:55Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:24:55Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:05Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:25:05Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:05Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:08Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:25:08Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:08Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:17Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:25:17Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:17Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:20Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:25:21Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:21Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:25:26Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:25:26Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:25:26Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:25:41Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:25:41Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:25:41Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:25:46Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:25:46Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:25:46Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:47Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:25:47Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:25:47Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:17Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:17Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:17Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:26:18Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:18Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:26:18Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:22Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:22Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:22Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:22Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:22Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:22Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:26:29Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:29Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:26:29Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:26:36Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:36Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:26:36Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:26:39Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:39Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:26:39Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:50Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:50Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:50Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:51Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:26:51Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:26:51Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:27:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:27:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:27:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:27:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:27:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:27:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:27:21Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:27:21Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:27:21Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:27:34Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:27:34Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:27:34Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:27:38Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:27:38Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:27:38Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:27:50Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:27:50Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:27:50Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:03Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:03Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:04Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:05Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:05Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:11Z","message":"Retrying connection in up to 32s"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:26Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:26Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:26Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:33Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:33Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:33Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:36Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:37Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:37Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:43Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:44Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:28:44Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:49Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:49Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:49Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:52Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:52Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:28:59Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:28:59Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:29:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:29:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:29:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:29:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:29:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:29:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:29:09Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:29:09Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:29:09Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:29:19Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:29:19Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:29:19Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:29:31Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:29:31Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:29:31Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:29:48Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:29:48Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:29:48Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:29:55Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:29:55Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:29:55Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:29:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:29:59Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:29:59Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:30:13Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:30:13Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:30:13Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:30:21Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:30:21Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:30:21Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:30:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:30:23Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:30:23Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:30:44Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:30:44Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:30:44Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:30:47Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:30:47Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:30:47Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:30:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:30:52Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:30:52Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:31:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:31:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:31:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:31:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:31:07Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:31:07Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:31:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:31:08Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:31:08Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:31:21Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:31:21Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:31:21Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:31:34Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:31:34Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:31:34Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:31:36Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:31:37Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:31:37Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:31:43Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:31:43Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:31:43Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:32:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:32:03Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:32:03Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:32:06Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:32:06Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:32:06Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:32:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:32:07Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:32:07Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:32:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:32:07Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:32:07Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:32:26Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:32:26Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:32:26Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:32:27Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:32:27Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:32:27Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:32:39Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:32:39Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:32:39Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:32:43Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:32:43Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:32:43Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:01Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:01Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:01Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:33:06Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:06Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:33:06Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:07Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:07Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:24Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:24Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:24Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:33:24Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:24Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:33:24Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:33:25Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:25Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:33:25Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:40Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:40Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:40Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:51Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:51Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:33:51Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:33:57Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:33:57Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:33:57Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:34:02Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:34:02Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:34:02Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:34:14Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:34:14Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:34:14Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:34:16Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:34:16Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:34:16Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:34:35Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:34:35Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:34:35Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:34:44Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:34:45Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:34:45Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:34:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:35:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:35:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:35:05Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:35:05Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:35:05Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:35:15Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:35:15Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:35:15Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:35:32Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:35:32Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:35:32Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:35:44Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:35:44Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:35:44Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:35:47Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:35:47Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:35:47Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:36:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:36:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:36:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:36:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:36:10Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:36:10Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:36:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:36:23Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:36:23Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:36:40Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:36:41Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:36:41Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:36:41Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:36:41Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:36:41Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:36:50Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:36:50Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:36:50Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:37:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:37:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:37:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:37:22Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:37:22Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:37:22Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:37:40Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:37:40Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:37:40Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:37:41Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:37:41Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:37:41Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:37:51Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:37:51Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:37:51Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:38:04Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:38:04Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:38:04Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:38:04Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:38:04Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:38:04Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:38:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:38:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:38:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:38:19Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:38:19Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:38:19Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:38:22Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:38:22Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:38:22Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:38:28Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:38:28Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:38:28Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:38:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:38:52Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:38:52Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:38:54Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:38:54Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:38:54Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:39:06Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:39:06Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:39:06Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:39:09Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:39:09Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:39:09Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:39:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:39:23Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:39:23Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:39:28Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:39:28Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:39:28Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:39:36Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:39:36Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:39:36Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:39:54Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:39:54Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:39:54Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:39:55Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:39:55Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:39:55Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:40:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:40:10Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:40:10Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:40:20Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:40:21Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:40:21Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:40:38Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:40:38Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:40:38Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:40:40Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:40:40Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:40:40Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:40:45Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:40:45Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:40:45Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:40:49Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:40:49Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:40:49Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:41:06Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:06Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:41:06Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:25Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:25Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:25Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:41:25Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:25Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:41:25Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:41:25Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:26Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:41:26Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:26Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:26Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:26Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:32Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:33Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:33Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:34Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:34Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:34Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:46Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:46Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:46Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:41:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:52Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:41:52Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:41:59Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:41:59Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:42:04Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:42:05Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:42:05Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:42:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:42:08Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:42:08Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:42:33Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:42:33Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:42:33Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:42:34Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:42:35Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:42:35Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:42:53Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:42:53Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:42:53Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:43:01Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:43:01Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:43:01Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:43:11Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:43:12Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:43:12Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:43:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:43:23Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:43:23Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:43:29Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:43:35Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:43:35Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:43:35Z","message":"Retrying connection in up to 32s"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:43:36Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:43:36Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:43:42Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:43:42Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:43:43Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:43:43Z","message":"Retrying connection in up to 32s"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:43:44Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:43:44Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:44:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:44:03Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:44:03Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:44:04Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:44:04Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:44:04Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:44:15Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:44:15Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:44:15Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:44:31Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:44:31Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:44:31Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:44:46Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:44:46Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:44:46Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:00Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:00Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:45:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:10Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:45:10Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:45:27Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:27Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:45:27Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:31Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:31Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:31Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:37Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:37Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:37Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:40Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:40Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:40Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:45:43Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:43Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:45:43Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:45Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:45Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:45Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:45:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:59Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:45:59Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:45:59Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:45:59Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:46:20Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:46:20Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:46:20Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:46:29Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:46:29Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:46:29Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:46:38Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:46:38Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:46:38Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:46:46Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:46:46Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:46:46Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:46:54Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:46:54Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:46:54Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:47:03Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:03Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:47:04Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:47:04Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:47:04Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:29Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:47:29Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:29Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:29Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:47:30Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:30Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:31Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:47:31Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:31Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:47:35Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:47:35Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:47:35Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:47Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:47:47Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:47:47Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:47:49Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:47:49Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:47:49Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:48:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:07Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:48:07Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:10Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:10Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:48:18Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:18Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:48:18Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:48:19Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:19Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:19Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:48:19Z","message":"Retrying connection in up to 32s"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:19Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:19Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:22Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:22Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:22Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:48:31Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:31Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:48:31Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:32Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:32Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:32Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:41Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:42Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:42Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:44Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:44Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:44Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:49Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:48:49Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:48:49Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:49:03Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:03Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:49:08Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:49:08Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:49:08Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:17Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:49:17Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:17Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:20Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:49:20Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:20Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:37Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:49:37Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:37Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:49:39Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:49:39Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:49:39Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:56Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:49:56Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:49:56Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:50:06Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:50:06Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:50:06Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:50:13Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:50:13Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:50:13Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:50:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:50:23Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:50:23Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:50:37Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:50:37Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:50:37Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:50:38Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:50:38Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:50:38Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:50:54Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:50:54Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:50:54Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:02Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:02Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:02Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:51:09Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:09Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:51:09Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:10Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:10Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:24Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:24Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:24Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:34Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:34Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:34Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:51:35Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:36Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:51:36Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:43Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:43Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:43Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:51:58Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:58Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:51:58Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:58Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:51:58Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:51:58Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:52:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:52:03Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:52:03Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:52:05Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:52:05Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:52:05Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:52:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:52:23Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:52:23Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:52:33Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:52:33Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:52:33Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:52:35Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:52:36Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:52:36Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:52:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:52:59Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:52:59Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:53:06Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:53:06Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:53:06Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:53:08Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:53:09Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:53:09Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:53:18Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:53:18Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:53:18Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:53:26Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:53:26Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:53:26Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:53:28Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:53:28Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:53:28Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:53:49Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:53:49Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:53:49Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:53:51Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:53:51Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:53:51Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:53:53Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:53:53Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:53:53Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:54:20Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:54:20Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:54:20Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:54:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:54:23Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:54:23Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:54:46Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:54:46Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:54:46Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:54:47Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:54:47Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:54:47Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:54:51Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:54:51Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:54:52Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:54:56Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:54:56Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:54:56Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:55:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:55:10Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:55:10Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:55:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:55:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:55:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:55:28Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:55:28Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:55:28Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:55:36Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:55:36Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:55:36Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:55:50Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:55:50Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:55:50Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:55:55Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:55:55Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:55:55Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:56:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:56:11Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:56:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:56:14Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:56:14Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:56:14Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:56:19Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:56:19Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:56:19Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:56:38Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:56:38Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:56:38Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:56:41Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:56:41Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:56:41Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:56:48Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:56:48Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:56:48Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:56:54Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:56:54Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:56:54Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:57:14Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:57:14Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:57:14Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:57:15Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:57:16Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:57:16Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:57:16Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:57:16Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:57:16Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:57:35Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:57:35Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-22T12:57:35Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:57:38Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:57:38Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:57:38Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:57:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"Unauthorized: Tunnel not found","time":"2026-12-22T12:57:52Z","message":"Register tunnel error from server side"}
+{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-22T12:57:52Z","message":"Retrying connection in up to 32s"}
