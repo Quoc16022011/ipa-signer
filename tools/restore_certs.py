@@ -30,11 +30,16 @@ def main():
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             meta = json.load(r)
+        raw = base64.b64decode(meta.get("content") or "")
+        print(f"restore: downloaded {len(raw)} bytes from {repo}")
         DATA.mkdir(parents=True, exist_ok=True)
-        zipfile.ZipFile(io.BytesIO(base64.b64decode(meta["content"]))).extractall(DATA)
+        z = zipfile.ZipFile(io.BytesIO(raw))
+        names = z.namelist()
+        z.extractall(DATA)
+        print(f"restore: extracted {len(names)} entries; data now has: {sorted(os.listdir(DATA))}")
         print(f"restore: {len(list((DATA / 'certs').iterdir()))} certs from {repo}")
     except Exception as e:
-        print(f"restore: failed ({e}) - starting with empty certs")
+        print(f"restore: failed ({e!r}) - starting with empty certs")
 
 
 if __name__ == "__main__":
