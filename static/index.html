@@ -380,7 +380,7 @@ async function refresh(){
   try{
     const [a, c, h] = await Promise.all([api("/api/apps"), api("/api/certs"), api("/api/health")]);
     APPS = a.apps || [];
-    CERTS = (c.certs || []).sort((x, y) => String(y.uploaded_at || "").localeCompare(String(x.uploaded_at || "")));
+    CERTS = (c.certs || []).sort((x, y) => (Date.parse(y.uploaded_at) || 0) - (Date.parse(x.uploaded_at) || 0) || (Date.parse(y.cert_expires) || 0) - (Date.parse(x.cert_expires) || 0));
     BASE_URL = h.base_url || location.origin;
     if (SEL_APP && !APPS.some(x => x.id === SEL_APP)) SEL_APP = null;
   }catch(e){ showErr(e.message); }
