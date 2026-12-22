@@ -25,4 +25,4 @@ COPY dns.mobileconfig ./
 RUN chmod +x /app/tools/zsign/zsign
 ENV HOST=0.0.0.0 PORT=8787 SIGNED_TTL=900 ZSIGN_PATH=/app/tools/zsign/zsign PYTHONUNBUFFERED=1
 EXPOSE 8787
-CMD ["python", "server.py", "--host", "0.0.0.0", "--port", "8787"]
+CMD ["python", "server.py"]
