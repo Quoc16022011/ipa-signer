@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<title>Ký IPA bằng cert doanh nghiệp</title>
+<style>
+:root{--bg:#0b0b0f;--card:#17171d;--line:#2a2a34;--txt:#f2f2f5;--mut:#9a9aa6;--acc:#0a84ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:16px 14px 40px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 12px}
+.explain{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:13.5px;line-height:1.6;color:#d6d6dd}
+.explain b{color:var(--txt)}
+table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:0}
+.m{color:var(--mut);font-size:12px;display:block;margin-top:2px;line-height:1.45}
+.btn{display:inline-block;background:var(--acc);color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.hint{color:var(--mut);font-size:12.5px;line-height:1.55;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ký IPA bằng cert doanh nghiệp</h1>
+
+  <div class="explain">
+    <b>Cơ chế nút INSTALL:</b> bấm INSTALL là iOS tải qua OTA
+    (manifest.plist → <code>itms-services://</code>) bản IPA <b>đã ký sẵn bằng cert doanh nghiệp</b>,
+    rồi bạn dùng chính cert ấy để ký các IPA khác trong ESign.
+    Danh sách dưới đây chỉ gồm các bản đã ký trên server của bạn.
+  </div>
+
+  <table>
+    <thead><tr><th>Ứng dụng</th><th>Chứng chỉ</th><th></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="3" class="m">Đang tải…</td></tr></tbody>
+  </table>
+
+  <div class="hint" id="hint"></div>
+</div>
+
+<script>
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function row(app, cert, note, btn){
+  return '<tr><td><b>' + esc(app) + '</b></td><td>' + esc(cert) + (note ? '<span class="m">' + esc(note) + '</span>' : '') + '</td><td>' + btn + '</td></tr>';
+}
+(async () => {
+  const tbody = document.getElementById('rows');
+  const hint = document.getElementById('hint');
+  let html = '', apiOK = false;
+  try {
+    const h = await (await fetch('/api/health')).json();
+    const base = (h.base_url || location.origin).replace(/\/$/, '');
+    const signed = (await (await fetch('/api/signed')).json()).signed || [];
+    apiOK = true;
+    for (const s of signed) {
+      const itms = 'itms-services://?action=download-manifest&url=' +
+        encodeURIComponent(base + '/files/' + s.id + '/manifest.plist');
+      html += row(s.title || 'IPA', s.cert_cn || s.profile_name || 'Cert',
+        (s.bundle_id || '') + ' · v' + (s.version || ''),
+        '<a class="btn" href="' + itms + '">INSTALL</a>');
+    }
+    if (!html) html = '<tr><td colspan="3" class="m">Chưa có bản IPA nào được ký.</td></tr>';
+  } catch (e) {
+    html = '<tr><td colspan="3" class="m">Mở trang này qua server (HTTPS) để nút INSTALL hoạt động.</td></tr>';
+  }
+  tbody.innerHTML = html;
+
+  hint.textContent = apiOK
+    ? 'INSTALL chỉ chạy trên iPhone bằng Safari và phải qua HTTPS. Thêm cert mới ở tab Chứng chỉ của web ký (cần .p12 + .mobileprovision + mật khẩu), sau đó ký lại IPA để nó xuất hiện ở đây.'
+    : 'Trang đang mở ngoài server (file://). Chạy run.bat rồi mở qua địa chỉ server (hoặc /install-list).';
+})();
+</script>
+</body>
+</html>
