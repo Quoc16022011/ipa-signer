@@ -1,0 +1,906 @@
+#!/usr/bin/env python3
+"""IPA Signer self-hosted (Windows-friendly, stdlib HTTP server + zsign.exe).
+
+- Upload IPA / .p12 + .mobileprovision (+password, encrypted at rest).
+- Sign with zsign (open-source), generate manifest.plist, OTA install via itms-services://.
+- No passwords hardcoded. State lives in ./data (git-ignored).
+Run:  python server.py --host 127.0.0.1 --port 8787
+"""
+import argparse, hashlib, hmac, json, os, re, shutil, ssl, struct, subprocess, sys, threading, time, uuid, zipfile
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse, parse_qs, quote
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
+APPS_DIR, CERTS_DIR, SIGNED_DIR, WORK_DIR = DATA / "apps", DATA / "certs", DATA / "signed", DATA / "work"
+# bản đã ký chỉ sống tạm để cài: tự xoá sau TTL (mặc định 15 phút, đổi bằng biến môi trường SIGNED_TTL)
+SIGNED_TTL = int(os.environ.get("SIGNED_TTL", "900"))
+
+
+def purge_signed():
+    cutoff = time.time() - SIGNED_TTL
+    for d in SIGNED_DIR.glob("*"):
+        try:
+            if d.is_dir() and d.stat().st_mtime < cutoff:
+                shutil.rmtree(d, ignore_errors=True)
+        except OSError:
+            pass
+
+
+def _purge_loop():
+    while True:
+        purge_signed()
+        time.sleep(max(5, min(60, SIGNED_TTL)))
+INPUT_DIR = ROOT / "input"
+# ZSIGN native per-OS: env ZSIGN_PATH overrides; Linux/macOS -> zsign, Windows -> zsign.exe
+_ZSIGN_NAME = "zsign.exe" if os.name == "nt" else "zsign"
+ZSIGN = Path(os.environ.get("ZSIGN_PATH", str(ROOT / "tools" / "zsign" / _ZSIGN_NAME)))
+STATIC_IDX = ROOT / "static" / "index.html"
+CONFIG_PATH = DATA / "config.json"
+MASTER_KEY_PATH = DATA / "master.key"
+MAX_BODY = 600 * 1024 * 1024  # 600 MB upload cap
+ID_RE = re.compile(r"^[0-9a-f]{32}$")
+
+# ---------------------------------------------------------------- crypto/store
+_fernet = None
+def fernet():
+    global _fernet
+    if _fernet is None:
+        from cryptography.fernet import Fernet
+        if MASTER_KEY_PATH.exists():
+            key = MASTER_KEY_PATH.read_bytes().strip()
+        else:
+            key = Fernet.generate_key()
+            MASTER_KEY_PATH.write_bytes(key)
+            try: os.chmod(MASTER_KEY_PATH, 0o600)
+            except OSError: pass
+        _fernet = Fernet(key)
+    return _fernet
+
+def enc_pw(pw: str) -> str:
+    return fernet().encrypt(pw.encode()).decode()
+
+def dec_pw(token: str) -> str:
+    return fernet().decrypt(token.encode()).decode()
+
+def load_config() -> dict:
+    cfg = {"base_url": "", "admin_token": ""}
+    if CONFIG_PATH.exists():
+        try: cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
+        except Exception: pass
+    return cfg
+
+def save_config(cfg: dict):
+    CONFIG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
+def valid_id(s: str) -> bool:
+    return bool(ID_RE.match(s or ""))
+
+def store_meta(kind_dir: Path, _id: str, meta: dict):
+    d = kind_dir / _id
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def read_meta(kind_dir: Path, _id: str):
+    p = kind_dir / _id / "meta.json"
+    if not p.exists(): return None
+    try: return json.loads(p.read_text(encoding="utf-8"))
+    except Exception: return None
+
+def list_meta(kind_dir: Path):
+    out = []
+    if kind_dir.exists():
+        for d in sorted(kind_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+            if d.is_dir():
+                m = read_meta(kind_dir, d.name)
+                if m: out.append(m)
+    return out
+
+def delete_entity(kind_dir: Path, _id: str):
+    if not valid_id(_id): return False
+    d = kind_dir / _id
+    if d.exists():
+        shutil.rmtree(d, ignore_errors=True)
+        return True
+    return False
+
+# ---------------------------------------------------------------- IPA parsing
+CPU_NAMES = {12: "armv7", 0x0100000c: "arm64"}
+def macho_archs(f) -> list:
+    """f: binary file-like starting at 0. Returns arch names."""
+    head = f.read(8192)
+    if len(head) < 4: return []
+    magic_be = struct.unpack(">I", head[:4])[0]
+    archs = []
+    if magic_be in (0xCAFEBABE, 0xCAFEBABF):  # fat
+        n = struct.unpack(">I", head[4:8])[0]
+        off = 8
+        for _ in range(n):
+            if off + 20 > len(head): break
+            cpu, sub = struct.unpack(">II", head[off:off + 8])
+            name = CPU_NAMES.get(cpu, f"cpu{cpu:#x}")
+            if cpu == 0x0100000c and sub == 2: name = "arm64e"
+            archs.append(name)
+            off += 20
+    elif magic_be in (0xFEEDFACE, 0xFEEDFACF, 0xCEFAEDFE, 0xCFFAEDFE):  # thin (either endian)
+        le = head[:4] in (b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe")
+        cpu = struct.unpack("<I" if le else ">I", head[4:8])[0]
+        sub = struct.unpack("<I" if le else ">I", head[8:12])[0]
+        name = CPU_NAMES.get(cpu, f"cpu{cpu:#x}")
+        if cpu == 0x0100000c and sub == 2: name = "arm64e"
+        archs.append(name)
+    return archs
+
+def parse_ipa(path: Path) -> dict:
+    """Return metadata (+ icon bytes info). Raises ValueError with VN message."""
+    import plistlib
+    if not zipfile.is_zipfile(path):
+        raise ValueError("File không phải IPA (zip) hợp lệ.")
+    z = zipfile.ZipFile(path)
+    names = z.namelist()
+    app_dirs = sorted({n.split("/")[1] for n in names
+                       if n.startswith("Payload/") and n.count("/") >= 2 and n.split("/")[1].endswith(".app")})
+    if not app_dirs:
+        raise ValueError("IPA không có Payload/*.app (app lừa đảo/không phải IPA iOS?).")
+    err = None
+    for app in app_dirs:
+        p = f"Payload/{app}/Info.plist"
+        if p not in names:
+            err = f"{app} thiếu Info.plist."; continue
+        try:
+            info = plistlib.loads(z.read(p))
+        except Exception as e:
+            err = f"Info.plist lỗi: {e}"; continue
+        if not isinstance(info, dict) or "CFBundleIdentifier" not in info:
+            err = f"{app} Info.plist thiếu CFBundleIdentifier."; continue
+        root = f"Payload/{app}/"
+        exe_name = info.get("CFBundleExecutable", "")
+        exe_path = root + exe_name
+        archs = []
+        if exe_name and exe_path in names:
+            with z.open(exe_path) as fh:
+                archs = macho_archs(fh)
+        # icon: từ CFBundleIcons, hoặc AppIcon*.png lớn nhất ở root app
+        icon_name = None
+        cand_names = []
+        for keyset in ("CFBundleIcons", "CFBundleIcons~ipad"):
+            prim = (info.get(keyset) or {}).get("CFBundlePrimaryIcon") or {}
+            cand_names += prim.get("CFBundleIconFiles") or []
+        root_files = [n for n in names if n.startswith(root) and "/" not in n[len(root):] and n.lower().endswith(".png")]
+        for base in cand_names:
+            hits = [n for n in root_files if Path(n).stem.startswith(base)]
+            if hits: icon_name = sorted(hits, key=lambda n: -z.getinfo(n).file_size)[0]; break
+        if not icon_name:
+            icons = [n for n in root_files if "appicon" in Path(n).name.lower()]
+            if icons: icon_name = sorted(icons, key=lambda n: -z.getinfo(n).file_size)[0]
+        meta = {
+            "id": uuid.uuid4().hex,
+            "app_dir_name": app,
+            "name": info.get("CFBundleDisplayName") or info.get("CFBundleName") or app[:-4],
+            "bundle_name": info.get("CFBundleName") or "",
+            "bundle_id": info.get("CFBundleIdentifier", ""),
+            "version": str(info.get("CFBundleShortVersionString", "")),
+            "build": str(info.get("CFBundleVersion", "")),
+            "min_os": str(info.get("MinimumOSVersion", "")),
+            "executable": exe_name,
+            "archs": archs,
+            "has_embedded_provision": (root + "embedded.mobileprovision") in names,
+            "file_size": path.stat().st_size,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "uploaded_at": now_iso(),
+            "_icon_name": icon_name,
+        }
+        return meta, z
+    raise ValueError(err or "IPA không đọc được Info.plist.")
+
+def import_app_bytes(data: bytes, filename: str) -> dict:
+    tmp = WORK_DIR / f"up-{uuid.uuid4().hex}.ipa"
+    tmp.parent.mkdir(parents=True, exist_ok=True)
+    tmp.write_bytes(data)
+    z = None
+    try:
+        meta, z = parse_ipa(tmp)
+        icon_name = meta.pop("_icon_name", None)
+        icon_bytes = None
+        if icon_name:
+            try: icon_bytes = z.read(icon_name)
+            except Exception: pass
+        z.close(); z = None
+        store_meta(APPS_DIR, meta["id"], meta)
+        dest = APPS_DIR / meta["id"]
+        shutil.copy2(tmp, dest / "app.ipa")
+        if icon_bytes:
+            (dest / "icon.png").write_bytes(icon_bytes)
+        return meta
+    finally:
+        if z is not None:
+            try: z.close()
+            except Exception: pass
+        try: tmp.unlink()
+        except OSError: pass
+
+# ---------------------------------------------------------------- cert parsing
+def cert_info(cert) -> dict:
+    from cryptography.hazmat.primitives.serialization import Encoding
+    def attr(oid):
+        try:
+            v = cert.subject.get_attributes_for_oid(oid)
+            return v[0].value if v else ""
+        except Exception: return ""
+    from cryptography.x509.oid import NameOID
+    def _dt(v):
+        # cryptography >=42: *_utc; older: naive
+        return v.astimezone(timezone.utc) if getattr(v, "tzinfo", None) else v.replace(tzinfo=timezone.utc)
+    nb = getattr(cert, "not_valid_before_utc", None) or _dt(cert.not_valid_before)
+    na = getattr(cert, "not_valid_after_utc", None) or _dt(cert.not_valid_after)
+    return {
+        "cn": attr(NameOID.COMMON_NAME),
+        "ou": attr(NameOID.ORGANIZATIONAL_UNIT_NAME),
+        "o": attr(NameOID.ORGANIZATION_NAME),
+        "serial": hex(cert.serial_number),
+        "issuer_cn": (lambda: (lambda a: a[0].value if a else "")(cert.issuer.get_attributes_for_oid(NameOID.COMMON_NAME)))(),
+        "not_before": nb.isoformat(), "not_after": na.isoformat(),
+        "sha256_der": hashlib.sha256(cert.public_bytes(Encoding.DER)).hexdigest(),
+    }
+
+def parse_mobileprovision(data: bytes) -> dict:
+    import plistlib
+    s = data.find(b"<?xml"); e = data.rfind(b"</plist>")
+    if s < 0 or e < 0:
+        raise ValueError("File mobileprovision không chứa plist XML hợp lệ.")
+    try:
+        d = plistlib.loads(data[s:e + 8])
+    except Exception as ex:
+        raise ValueError(f"mobileprovision plist lỗi: {ex}")
+    ent = d.get("Entitlements") or {}
+    app_identifier = str(ent.get("application-identifier", ""))
+    fixed_bundle = None; prefix = ""
+    if "." in app_identifier:
+        prefix, suffix = app_identifier.split(".", 1)
+        if suffix and suffix != "*" and not suffix.endswith(".*"):
+            fixed_bundle = suffix
+    exp = d.get("ExpirationDate")
+    return {
+        "profile_name": d.get("Name", ""),
+        "uuid": d.get("UUID", ""),
+        "team_identifier": (d.get("TeamIdentifier") or [""])[0],
+        "team_name": d.get("TeamName", ""),
+        "app_id_name": d.get("AppIDName", ""),
+        "application_identifier": app_identifier,
+        "app_id_prefix": prefix,
+        "fixed_bundle_id": fixed_bundle,
+        "entitlements": {k: v for k, v in ent.items()},
+        "expiration": exp.isoformat() if hasattr(exp, "isoformat") else str(exp or ""),
+        "creation": (d["CreationDate"].isoformat() if hasattr(d.get("CreationDate"), "isoformat") else str(d.get("CreationDate", ""))),
+        "provisions_all_devices": bool(d.get("ProvisionsAllDevices")),
+        "provisioned_devices_count": len(d.get("ProvisionedDevices") or []),
+        "developer_cert_der_sha256": [hashlib.sha256(c).hexdigest() for c in (d.get("DeveloperCertificates") or [])],
+    }
+
+def load_p12(p12_bytes: bytes, password: str):
+    from cryptography.hazmat.primitives.serialization.pkcs12 import load_key_and_certificates
+    from cryptography.hazmat.backends import default_backend
+    try:
+        return load_key_and_certificates(p12_bytes, password.encode(), default_backend())
+    except TypeError:
+        return load_key_and_certificates(p12_bytes, password.encode())
+
+def import_cert_bytes(p12_bytes: bytes, mp_bytes: bytes, password: str, name: str) -> dict:
+    if not password:
+        raise ValueError("Thiếu mật khẩu .p12.")
+    try:
+        key, cert, _extra = load_p12(p12_bytes, password)
+    except Exception:
+        raise ValueError("Không giải mã được .p12 bằng mật khẩu đã nhập (sai mật khẩu hoặc file hỏng).")
+    if cert is None:
+        raise ValueError(".p12 không chứa chứng chỉ ký (signing certificate).")
+    if key is None:
+        raise ValueError(".p12 không chứa khóa riêng.")
+    prof = parse_mobileprovision(mp_bytes)
+    ci = cert_info(cert)
+    matches_profile = ci["sha256_der"] in prof["developer_cert_der_sha256"]
+    if prof["developer_cert_der_sha256"] and not matches_profile:
+        raise ValueError("Chứng chỉ trong .p12 KHÔNG khớp với DeveloperCertificates trong mobileprovision (sai cặp cert/profile).")
+    _id = uuid.uuid4().hex
+    meta = {
+        "id": _id,
+        "name": name or ci["cn"] or prof["profile_name"] or "Cert",
+        "cert": ci, "profile": prof,
+        "matches_profile": matches_profile,
+        "password_enc": enc_pw(password),
+        "uploaded_at": now_iso(),
+        "p12_size": len(p12_bytes), "mp_size": len(mp_bytes),
+        "status": cert_status(prof, ci),
+    }
+    store_meta(CERTS_DIR, _id, meta)
+    dest = CERTS_DIR / _id
+    (dest / "cert.p12").write_bytes(p12_bytes)
+    (dest / "cert.mobileprovision").write_bytes(mp_bytes)
+    return public_cert(meta)
+
+def cert_status(prof: dict, ci: dict) -> str:
+    try:
+        exp = datetime.fromisoformat((prof.get("expiration") or "").replace("Z", "+00:00"))
+        if exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
+        if exp < datetime.now(timezone.utc): return "expired_profile"
+    except Exception: pass
+    try:
+        exp = datetime.fromisoformat((ci.get("not_after") or "").replace("Z", "+00:00"))
+        if exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
+        if exp < datetime.now(timezone.utc): return "expired_cert"
+    except Exception: pass
+    return "valid"
+
+def public_cert(meta: dict) -> dict:
+    m = {k: v for k, v in meta.items() if k != "password_enc"}
+    # gọn cho UI: thêm trường phẳng
+    m["cert_cn"] = meta.get("cert", {}).get("cn", "")
+    m["cert_expires"] = meta.get("cert", {}).get("not_after", "")
+    m["profile_expires"] = meta.get("profile", {}).get("expiration", "")
+    m["fixed_bundle_id"] = meta.get("profile", {}).get("fixed_bundle_id")
+    m["application_identifier"] = meta.get("profile", {}).get("application_identifier", "")
+    m["profile_name"] = meta.get("profile", {}).get("profile_name", "")
+    m["team"] = meta.get("profile", {}).get("team_identifier", "")
+    m["status"] = meta.get("status", "")
+    return m
+
+# ---------------------------------------------------------------- signing
+JOBS: dict = {}
+JOBS_LOCK = threading.Lock()
+
+def set_job(jid, **kw):
+    with JOBS_LOCK:
+        J = JOBS.setdefault(jid, {"id": jid, "status": "running", "progress": 0, "log": [], "started_at": now_iso()})
+        J.update(kw)
+
+def job_percent(line: str, cur: int) -> int:
+    l = line.lower()
+    for kw, val in [("unzip", 12), ("signfile", 55), ("signfolder", 72), ("archiving", 88), ("done", 100), ("success", 70)]:
+        if kw in l: return max(cur, val)
+    return cur
+
+def build_entitlements(cert_meta: dict, bundle_id: str) -> dict:
+    import copy
+    ent = copy.deepcopy(cert_meta.get("profile", {}).get("entitlements") or {})
+    prefix = cert_meta.get("profile", {}).get("app_id_prefix") or ""
+    team = (ent.get("com.apple.developer.team-identifier")
+            or cert_meta.get("profile", {}).get("team_identifier") or "")
+    if prefix and bundle_id:
+        ent["application-identifier"] = f"{prefix}.{bundle_id}"
+    if team:
+        ent["com.apple.developer.team-identifier"] = team
+    # keychain-access-groups giữ nguyên theo profile (đã gồm prefix.* nếu có)
+    return ent
+
+def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: str, bundle_version: str,
+                 cleanup: bool = False, ephemeral_cert: bool = False):
+    import plistlib
+    work = WORK_DIR / jid
+    try:
+        app_meta = read_meta(APPS_DIR, app_id)
+        cert_meta = read_meta(CERTS_DIR, cert_id)
+        if not app_meta: raise ValueError("Không tìm thấy IPA.")
+        if not cert_meta: raise ValueError("Không tìm thấy chứng chỉ.")
+        if not ZSIGN.exists(): raise ValueError("Thiếu tools\\zsign\\zsign.exe — chạy install.ps1 để tải zsign.")
+        fixed = cert_meta.get("profile", {}).get("fixed_bundle_id")
+        if fixed and bundle_id != fixed:
+            raise ValueError(f"Profile này cố định Bundle ID = {fixed}. Không ký với Bundle ID khác được.")
+        if not bundle_id:
+            bundle_id = fixed or app_meta.get("bundle_id", "")
+        password = dec_pw(cert_meta["password_enc"])
+        cert_dir = CERTS_DIR / cert_id
+        app_dir = APPS_DIR / app_id
+        work.mkdir(parents=True, exist_ok=True)
+        ent_path = work / "entitlements.plist"
+        ent_path.write_bytes(plistlib.dumps(build_entitlements(cert_meta, bundle_id), fmt=plistlib.FMT_XML))
+        out_ipa = work / "signed.ipa"
+        zt = work / "zsign_tmp"; zt.mkdir(exist_ok=True)
+        cmd = [str(ZSIGN), "-k", str(cert_dir / "cert.p12"), "-m", str(cert_dir / "cert.mobileprovision"),
+               "-p", password, "-b", bundle_id, "-e", str(ent_path), "-t", str(zt),
+               "-o", str(out_ipa), str(app_dir / "app.ipa")]
+        if app_name and app_name.strip():
+            cmd[1:1] = ["-n", app_name.strip()]
+        if bundle_version and bundle_version.strip():
+            cmd[1:1] = ["-r", bundle_version.strip()]
+        set_job(jid, status="running", progress=5, app_id=app_id, cert_id=cert_id,
+                bundle_id=bundle_id, title=app_name or app_meta.get("name"))
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, errors="replace", bufsize=1)
+        pct = 5
+        for line in proc.stdout:
+            line = line.rstrip("\n")
+            if password and password in line: line = line.replace(password, "***")
+            pct = job_percent(line, pct)
+            with JOBS_LOCK:
+                JOBS[jid]["log"].append(line)
+                JOBS[jid]["progress"] = pct
+                if len(JOBS[jid]["log"]) > 300: JOBS[jid]["log"] = JOBS[jid]["log"][-300:]
+        rc = proc.wait()
+        if rc != 0 or not out_ipa.exists():
+            raise RuntimeError(f"zsign thất bại (mã {rc}). Xem log bên dưới.")
+        # verify + meta
+        signed_meta_src, _z = parse_ipa(out_ipa)
+        icon_name = signed_meta_src.pop("_icon_name", None)
+        icon_bytes = None
+        if icon_name:
+            try: icon_bytes = _z.read(icon_name)
+            except Exception: pass
+        _z.close()
+        sid = uuid.uuid4().hex
+        dest = SIGNED_DIR / sid; dest.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(out_ipa, dest / "app.ipa")
+        if icon_bytes:
+            (dest / "icon.png").write_bytes(icon_bytes)
+        rec = {
+            "id": sid,
+            "title": app_name.strip() if app_name and app_name.strip() else signed_meta_src.get("name"),
+            "bundle_id": signed_meta_src.get("bundle_id", bundle_id),
+            "version": signed_meta_src.get("version", ""),
+            "build": signed_meta_src.get("build", ""),
+            "source_app_id": app_id, "cert_id": cert_id,
+            "cert_cn": cert_meta.get("cert", {}).get("cn", ""),
+            "profile_name": cert_meta.get("profile", {}).get("profile_name", ""),
+            "file_size": out_ipa.stat().st_size,
+            "sha256": hashlib.sha256(out_ipa.read_bytes()).hexdigest(),
+            "signed_at": now_iso(),
+            "source_bundle_id": app_meta.get("bundle_id", ""),
+        }
+        store_meta(SIGNED_DIR, sid, rec)
+        # không lưu lịch sử: mỗi lần ký xong chỉ giữ bản mới nhất
+        for old in SIGNED_DIR.iterdir():
+            if old.name != sid and old.is_dir():
+                shutil.rmtree(old, ignore_errors=True)
+        # dọn ngay IPA nguồn / cert tạm nếu client yêu cầu
+        if cleanup:
+            shutil.rmtree(APPS_DIR / app_id, ignore_errors=True)
+        if ephemeral_cert:
+            shutil.rmtree(CERTS_DIR / cert_id, ignore_errors=True)
+        set_job(jid, status="done", progress=100, signed_id=sid, result=rec,
+                log=(JOBS.get(jid, {}).get("log", []) + ["Ký xong. Sẵn sàng cài đặt."]))
+    except Exception as e:
+        set_job(jid, status="error", progress=JOBS.get(jid, {}).get("progress", 0),
+                error=str(e), log=(JOBS.get(jid, {}).get("log", []) + [f"LỖI: {e}"]))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+def manifest_for(rec: dict, base: str) -> bytes:
+    import plistlib
+    base = base.rstrip("/")
+    assets = [{"kind": "software-package", "url": f"{base}/files/{rec['id']}/app.ipa"}]
+    assets.append({"kind": "display-image", "url": f"{base}/files/{rec['id']}/icon.png",
+                   "needs-shine": False})
+    assets.append({"kind": "full-size-image", "url": f"{base}/files/{rec['id']}/icon.png",
+                   "needs-shine": False})
+    doc = {"items": [{"assets": assets, "metadata": {
+        "bundle-identifier": rec.get("bundle_id", ""),
+        "bundle-version": rec.get("version", ""),
+        "kind": "software",
+        "title": rec.get("title") or "App",
+    }}]}
+    return plistlib.dumps(doc, fmt=plistlib.FMT_XML)
+
+# ---------------------------------------------------------------- multipart
+def parse_multipart(body: bytes, content_type: str):
+    m = re.search(r"boundary=(.+)$", content_type or "")
+    if not m: raise ValueError("Thiếu multipart boundary.")
+    boundary = m.group(1).strip().strip('"').encode()
+    delim = b"--" + boundary
+    parts = {}
+    files = {}
+    for chunk in body.split(delim):
+        if not chunk or chunk in (b"--", b"--\r\n", b"\r\n"): continue
+        if chunk.startswith(b"\r\n"): chunk = chunk[2:]
+        if chunk.endswith(b"\r\n"): chunk = chunk[:-2]
+        if chunk == b"--": continue
+        head, sep, data = chunk.partition(b"\r\n\r\n")
+        if not sep: continue
+        headers = head.decode("utf-8", "replace")
+        name_m = re.search(r'name="([^"]+)"', headers)
+        if not name_m: continue
+        name = name_m.group(1)
+        file_m = re.search(r'filename="([^"]*)"', headers)
+        if file_m and file_m.group(1):
+            files[name] = (file_m.group(1), data)
+        else:
+            parts[name] = data.decode("utf-8", "replace")
+    return parts, files
+
+# ---------------------------------------------------------------- seed from ./input
+def seed_from_input():
+    try:
+        if list_meta(APPS_DIR):
+            pass
+        else:
+            for p in sorted(INPUT_DIR.glob("*.ipa")):
+                try:
+                    import_app_bytes(p.read_bytes(), p.name)
+                    print(f"[seed] Đã nhập IPA: {p.name}")
+                    break
+                except Exception as e:
+                    print(f"[seed] Bỏ qua {p.name}: {e}")
+        if not list_meta(CERTS_DIR):
+            for zp in sorted(INPUT_DIR.glob("*.zip")):
+                try:
+                    z = zipfile.ZipFile(zp)
+                    names = z.namelist()
+                    p12n = next((n for n in names if n.lower().endswith(".p12")), None)
+                    mpn = next((n for n in names if n.lower().endswith(".mobileprovision")), None)
+                    if not (p12n and mpn): continue
+                    # thử mật khẩu trong các file .txt của zip
+                    cands = []
+                    for n in names:
+                        if n.lower().endswith(".txt"):
+                            txt = z.read(n).decode("utf-8-sig", "replace")
+                            cands += re.findall(r"[：:]\s*(\S+)", txt)
+                            cands += [ln.strip() for ln in txt.splitlines() if ln.strip()]
+                    seen = []
+                    for c in cands:
+                        if c not in seen: seen.append(c)
+                    p12b, mpb = z.read(p12n), z.read(mpn)
+                    imp = None
+                    for c in seen:
+                        try:
+                            imp = import_cert_bytes(p12b, mpb, c, zp.stem); break
+                        except Exception: continue
+                    if imp:
+                        print(f"[seed] Đã nhập chứng chỉ từ {zp.name}")
+                    break
+                except Exception as e:
+                    print(f"[seed] Bỏ qua {zp.name}: {e}")
+    except Exception as e:
+        print(f"[seed] lỗi: {e}")
+
+# ---------------------------------------------------------------- HTTP
+class Handler(BaseHTTPRequestHandler):
+    server_version = "IPASigner/1.0"
+    protocol_version = "HTTP/1.1"
+
+    # ---------- helpers
+    def log_message(self, fmt, *args):  # gọn log console
+        sys.stderr.write("[%s] %s\n" % (self.log_date_time_string(), fmt % args))
+
+    def send_bytes(self, code, body: bytes, ctype="application/json", extra=None):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (extra or {}).items(): self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_json(self, code, obj):
+        self.send_bytes(code, json.dumps(obj, ensure_ascii=False).encode(), "application/json")
+
+    def send_file(self, fpath: Path, ctype="application/octet-stream"):
+        """Stream file theo khúc 64KB, đóng kết nối sau khi xong (ổn định hơn qua tunnel)."""
+        try:
+            size = fpath.stat().st_size
+        except OSError:
+            return self.send_json(404, {"error": "File không tồn tại."})
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(size))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+        if self.command == "HEAD":
+            return
+        with open(fpath, "rb") as f:
+            while True:
+                chunk = f.read(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+        try:
+            self.wfile.flush()
+        except OSError:
+            pass
+
+    def read_body(self) -> bytes:
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > MAX_BODY:
+            raise ValueError("File quá lớn (giới hạn 600 MB).")
+        return self.rfile.read(n) if n else b""
+
+    def base_url(self) -> str:
+        cfg = load_config()
+        if cfg.get("base_url"): return cfg["base_url"].rstrip("/")
+        proto = self.headers.get("X-Forwarded-Proto") or ("https" if isinstance(self.connection, ssl.SSLSocket) else "http")
+        host = self.headers.get("Host") or "127.0.0.1:8787"
+        return f"{proto}://{host}"
+
+    def authed(self) -> bool:
+        token = load_config().get("admin_token", "")
+        if not token: return True
+        got = self.headers.get("X-Admin-Token") or ""
+        return hmac.compare_digest(got, token)
+
+    def require_auth(self, allow_first_token_set=False):
+        """True nếu được phép mutating. Nếu chưa có token và allow_first_token_set -> cho phép (chỉ localhost tin)."""
+        if self.authed(): return True
+        if allow_first_token_set and not load_config().get("admin_token"):
+            return True
+        self.send_json(401, {"error": "Cần admin token (nhập ở mục Cài đặt).", "needToken": True})
+        return False
+
+    # ---------- routing
+    def do_GET(self): self.route()
+    def do_POST(self): self.route()
+    def do_DELETE(self): self.route()
+    def do_HEAD(self): self.route()
+
+    def route(self):
+        u = urlparse(self.path)
+        path = u.path
+        method = self.command
+        try:
+            # các trang HTML phụ (độc lập, mở được cả bằng file://)
+            if method == "GET" and path in ("/dns-test", "/install-list"):
+                p = ROOT / "static" / (path.strip("/") + ".html")
+                if p.exists():
+                    return self.send_bytes(200, p.read_bytes(), "text/html; charset=utf-8")
+                return self.send_json(404, {"error": f"Thiếu static{path}.html"})
+            # trang chủ
+            if method == "GET" and path == "/":
+                if STATIC_IDX.exists():
+                    return self.send_bytes(200, STATIC_IDX.read_bytes(), "text/html; charset=utf-8")
+                return self.send_bytes(200, b"<h1>IPA Signer</h1>", "text/html")
+            # nguồn gốc bản build (zip)
+            if method == "GET" and path == "/source.zip":
+                fpath = ROOT / "DoDo-ipa-source.zip"
+                if fpath.exists():
+                    return self.send_file(fpath, "application/zip")
+                return self.send_json(404, {"error": "File không tồn tại."})
+            # trang cài đặt trên iPhone
+            m = re.match(r"^/install/([0-9a-f]{32})$", path)
+            if method == "GET" and m:
+                rec = read_meta(SIGNED_DIR, m.group(1))
+                if not rec: return self.send_bytes(404, b"Khong tim thay ban da ky.", "text/plain")
+                base = self.base_url()
+                manifest = f"{base}/files/{rec['id']}/manifest.plist"
+                itms = "itms-services://?action=download-manifest&url=" + quote(manifest, safe="")
+                title = (rec.get("title") or "App").replace("<", "&lt;")
+                html = f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt {title}</title><style>
+body{{margin:0;font-family:-apple-system,system-ui;background:#0b0b0f;color:#eee;display:flex;min-height:100vh;align-items:center;justify-content:center}}
+.card{{text-align:center;padding:24px;max-width:340px}} img{{width:96px;height:96px;border-radius:22px}}
+a.btn{{display:block;margin-top:18px;background:#0a84ff;color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:16px;border-radius:14px}}
+.small{{color:#9a9aa3;font-size:13px;margin-top:10px}}</style></head><body><div class="card">
+<img src="/files/{rec['id']}/icon.png" alt=""><h2>{title}</h2>
+<div class="small">{rec.get('bundle_id','')}<br>Phiên bản {rec.get('version','')}</div>
+<a class="btn" href="{itms}">Cài đặt</a>
+<div class="small">Nếu không hiện hộp thoại cài: mở link này bằng Safari, và tin cậy chứng chỉ doanh nghiệp trong Cài đặt &gt; Cài đặt chung &gt; VPN &amp; Quản lý thiết bị.</div>
+</div></body></html>"""
+                return self.send_bytes(200, html.encode(), "text/html; charset=utf-8")
+            # file công khai cho OTA
+            m = re.match(r"^/files/([0-9a-f]{32})/(app\.ipa|manifest\.plist|icon\.png)$", path)
+            if method == "GET" and m:
+                sid, fname = m.group(1), m.group(2)
+                rec = read_meta(SIGNED_DIR, sid)
+                if not rec: return self.send_json(404, {"error": "Không tìm thấy bản đã ký."})
+                if fname == "manifest.plist":
+                    return self.send_bytes(200, manifest_for(rec, self.base_url()), "application/xml; charset=utf-8")
+                fpath = SIGNED_DIR / sid / fname
+                if not fpath.exists():
+                    if fname == "icon.png":
+                        # icon dự phòng 1x1 trong suốt thay vì 404 (iOS vẫn cài được)
+                        return self.send_bytes(200, BLANK_PNG, "image/png")
+                    return self.send_json(404, {"error": "File không tồn tại."})
+                ctype = "application/octet-stream" if fname.endswith(".ipa") else "image/png"
+                return self.send_file(fpath, ctype)
+            # profile DNS (.mobileconfig) để cài trên iPhone
+            if method == "GET" and path == "/dns.mobileconfig":
+                fpath = ROOT / "dns.mobileconfig"
+                if fpath.exists():
+                    return self.send_bytes(200, fpath.read_bytes(), "application/x-apple-aspen-config")
+                return self.send_json(404, {"error": "File không tồn tại."})
+            # icon app gốc
+            m = re.match(r"^/api/apps/([0-9a-f]{32})/icon\.png$", path)
+            if method == "GET" and m:
+                fpath = APPS_DIR / m.group(1) / "icon.png"
+                if fpath.exists(): return self.send_bytes(200, fpath.read_bytes(), "image/png")
+                return self.send_bytes(200, BLANK_PNG, "image/png")
+            # API GET
+            if method == "GET" and path == "/api/health":
+                return self.send_json(200, {"ok": True, "zsign": ZSIGN.exists(),
+                                            "base_url": self.base_url(),
+                                            "auth_enabled": bool(load_config().get("admin_token"))})
+            if method == "GET" and path == "/api/config":
+                cfg = load_config()
+                return self.send_json(200, {"base_url": cfg.get("base_url", ""),
+                                            "auth_enabled": bool(cfg.get("admin_token"))})
+            if method == "GET" and path == "/api/apps":
+                return self.send_json(200, {"apps": list_meta(APPS_DIR)})
+            if method == "GET" and path == "/api/certs":
+                return self.send_json(200, {"certs": [public_cert(c) for c in list_meta(CERTS_DIR)]})
+            if method == "GET" and path == "/api/signed":
+                return self.send_json(200, {"signed": list_meta(SIGNED_DIR)})
+            m = re.match(r"^/api/jobs/([0-9a-f]{32})$", path)
+            if method == "GET" and m:
+                j = JOBS.get(m.group(1))
+                if not j: return self.send_json(404, {"error": "Không thấy job ký."})
+                return self.send_json(200, j)
+            # API POST cấu hình
+            if method == "POST" and path == "/api/config":
+                if not self.require_auth(allow_first_token_set=True): return
+                body = json.loads(self.read_body().decode("utf-8") or "{}")
+                cfg = load_config()
+                if "base_url" in body: cfg["base_url"] = str(body.get("base_url") or "").strip().rstrip("/")
+                if body.get("admin_token"): cfg["admin_token"] = str(body["admin_token"]).strip()
+                if body.get("clear_token"): cfg["admin_token"] = ""
+                save_config(cfg)
+                return self.send_json(200, {"ok": True, "base_url": cfg.get("base_url", ""),
+                                            "auth_enabled": bool(cfg.get("admin_token"))})
+            # upload IPA
+            if method == "POST" and path == "/api/apps/upload":
+                if not self.require_auth(): return
+                parts, files = parse_multipart(self.read_body(), self.headers.get("Content-Type"))
+                f = files.get("file") or files.get("ipa")
+                if not f: return self.send_json(400, {"error": "Thiếu file IPA (field 'file')."})
+                fname, data = f
+                if not fname.lower().endswith((".ipa", ".zip")):
+                    return self.send_json(400, {"error": "Chỉ nhận file .ipa."})
+                try:
+                    meta = import_app_bytes(data, fname)
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
+                return self.send_json(200, {"ok": True, "app": meta})
+            # upload cert
+            if method == "POST" and path == "/api/certs/upload":
+                if not self.require_auth(): return
+                parts, files = parse_multipart(self.read_body(), self.headers.get("Content-Type"))
+                p12 = files.get("p12") or files.get("cert")
+                mp = files.get("mobileprovision") or files.get("provision") or files.get("mp")
+                if not p12 or not mp:
+                    return self.send_json(400, {"error": "Cần file .p12 và .mobileprovision."})
+                pw = parts.get("password", "")
+                name = parts.get("name", "")
+                # hỗ trợ zip cert (p12+mp+readme) trong 1 file
+                try:
+                    meta = import_cert_bytes(p12[1], mp[1], pw, name)
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
+                return self.send_json(200, {"ok": True, "cert": meta})
+            # upload cert dạng zip
+            if method == "POST" and path == "/api/certs/upload-zip":
+                if not self.require_auth(): return
+                parts, files = parse_multipart(self.read_body(), self.headers.get("Content-Type"))
+                zf = files.get("file") or files.get("zip") or files.get("cert")
+                if not zf: return self.send_json(400, {"error": "Thiếu file .zip chứng chỉ."})
+                import io
+                try:
+                    z = zipfile.ZipFile(io.BytesIO(zf[1]))
+                    names = z.namelist()
+                    p12n = next((n for n in names if n.lower().endswith(".p12")), None)
+                    mpn = next((n for n in names if n.lower().endswith(".mobileprovision")), None)
+                    if not (p12n and mpn):
+                        return self.send_json(400, {"error": "Zip cần chứa .p12 + .mobileprovision."})
+                    cands = []
+                    req_pw = parts.get("password", "")
+                    if req_pw: cands.append(req_pw)
+                    for n in names:
+                        if n.lower().endswith(".txt"):
+                            txt = z.read(n).decode("utf-8-sig", "replace")
+                            cands += re.findall(r"[：:]\s*(\S+)", txt)
+                    seen = []
+                    for c in cands:
+                        if c not in seen: seen.append(c)
+                    last_err = "Không mở được .p12 (sai mật khẩu?)."
+                    for c in seen:
+                        try:
+                            meta = import_cert_bytes(z.read(p12n), z.read(mpn), c, parts.get("name", "") or Path(zf[0]).stem)
+                            return self.send_json(200, {"ok": True, "cert": meta})
+                        except ValueError as e:
+                            last_err = str(e)
+                    return self.send_json(400, {"error": last_err})
+                except zipfile.BadZipFile:
+                    return self.send_json(400, {"error": "File zip hỏng."})
+            # kiểm tra cert của bản đã ký còn hợp lệ / chưa bị thu hồi (zsign -C, OCSP thật)
+            m = re.match(r"^/api/signed/([0-9a-f]{32})/check-revocation$", path)
+            if method == "POST" and m:
+                if not self.require_auth(): return
+                sid = m.group(1)
+                ipa = SIGNED_DIR / sid / "app.ipa"
+                if not ipa.exists() or not ZSIGN.exists():
+                    return self.send_json(400, {"error": "Thiếu file IPA đã ký hoặc zsign.exe."})
+                try:
+                    r = subprocess.run([str(ZSIGN), "-C", str(ipa)], capture_output=True,
+                                       text=True, errors="replace", timeout=90)
+                except Exception as e:
+                    return self.send_json(500, {"error": f"Kiểm tra thất bại: {e}"})
+                lines = [ln.strip() for ln in (r.stdout + r.stderr).splitlines() if ln.strip()]
+                parsed = {}
+                for ln in lines:
+                    if ":" in ln:
+                        k, v = ln.split(":", 1)
+                        parsed[k.replace(">>>", "").strip().lower()] = v.strip()
+                return self.send_json(200, {"ok": r.returncode == 0,
+                                            "ocsp": parsed.get("ocsp", ""),
+                                            "expires": parsed.get("expires", ""),
+                                            "signed": parsed.get("signed", ""),
+                                            "name": parsed.get("name", ""),
+                                            "lines": lines})
+            # ký
+            if method == "POST" and path == "/api/sign":
+                if not self.require_auth(): return
+                body = json.loads(self.read_body().decode("utf-8") or "{}")
+                app_id = str(body.get("appId", "")).strip()
+                cert_id = str(body.get("certId", "")).strip()
+                bundle_id = str(body.get("bundleId", "")).strip()
+                app_name = str(body.get("appName", "")).strip()
+                bundle_version = str(body.get("bundleVersion", "")).strip()
+                if not (valid_id(app_id) and valid_id(cert_id)):
+                    return self.send_json(400, {"error": "Chọn IPA và chứng chỉ."})
+                cert_meta = read_meta(CERTS_DIR, cert_id)
+                if not cert_meta: return self.send_json(400, {"error": "Chứng chỉ không tồn tại."})
+                fixed = cert_meta.get("profile", {}).get("fixed_bundle_id")
+                if fixed and bundle_id and bundle_id != fixed:
+                    return self.send_json(400, {"error": f"Profile cố định Bundle ID {fixed}."})
+                if not bundle_id: bundle_id = fixed or (read_meta(APPS_DIR, app_id) or {}).get("bundle_id", "")
+                jid = uuid.uuid4().hex
+                set_job(jid, status="running", progress=2, log=["Bắt đầu ký…"])
+                t = threading.Thread(target=run_sign_job,
+                                     args=(jid, app_id, cert_id, bundle_id, app_name, bundle_version,
+                                           bool(body.get("cleanup")), bool(body.get("ephemeralCert"))),
+                                     daemon=True)
+                t.start()
+                return self.send_json(200, {"ok": True, "jobId": jid})
+            # xoá
+            if method == "DELETE":
+                m = re.match(r"^/api/(apps|certs|signed)/([0-9a-f]{32})$", path)
+                if m:
+                    if not self.require_auth(): return
+                    kind_map = {"apps": APPS_DIR, "certs": CERTS_DIR, "signed": SIGNED_DIR}
+                    kind_dir = kind_map[m.group(1)]
+                    if delete_entity(kind_dir, m.group(2)):
+                        return self.send_json(200, {"ok": True})
+                    return self.send_json(404, {"error": "Không tìm thấy."})
+            return self.send_json(404, {"error": "Không có đường dẫn này."})
+        except ValueError as e:
+            return self.send_json(400, {"error": str(e)})
+        except Exception as e:
+            return self.send_json(500, {"error": f"Lỗi máy chủ: {e}"})
+
+BLANK_PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000a49444154789c6360000000020001e221bc330000000049454e44ae426082")
+
+def main():
+    ap = argparse.ArgumentParser(description="IPA Signer web server")
+    ap.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8787")))
+    ap.add_argument("--https-cert", default="")
+    ap.add_argument("--https-key", default="")
+    args = ap.parse_args()
+    for d in (APPS_DIR, CERTS_DIR, SIGNED_DIR, WORK_DIR):
+        d.mkdir(parents=True, exist_ok=True)
+    threading.Thread(target=_purge_loop, daemon=True).start()
+    if not CONFIG_PATH.exists():
+        save_config(load_config())
+    seed_from_input()
+    zsign_ok = ZSIGN.exists() or shutil.which("zsign") is not None
+    httpd = ThreadingHTTPServer((args.host, args.port), Handler)
+    if args.https_cert and args.https_key:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(args.https_cert, args.https_key)
+        httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+        scheme = "https"
+    else:
+        scheme = "http"
+    print(f"IPA Signer: {scheme}://{args.host}:{args.port}  (zsign={'OK' if zsign_ok else 'THIẾU - cài zsign native'})")
+    print("HTTPS công khai: dùng Cloudflare Tunnel / Render TLS trỏ về container (xem README). Ctrl+C để dừng.")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nĐã dừng.")
+
+if __name__ == "__main__":
+    main()
