@@ -1,0 +1,14 @@
+services:
+  ipa-signer:
+    build: .
+    container_name: ipa-signer
+    ports:
+      - "8787:8787"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8787
+      - SIGNED_TTL=900
+      - ZSIGN_PATH=/app/tools/zsign/zsign
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
