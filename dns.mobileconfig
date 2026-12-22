@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>DNSSettings</key>
+			<dict>
+				<key>DNSProtocol</key>
+				<string>HTTPS</string>
+				<key>ServerURL</key>
+				<string>https://dns.nextdns.io/abc123</string>
+				<key>SupplementalMatchDomains</key>
+				<array>
+					<string>certs.apple.com</string>
+					<string>certs.apple.com.edgekey.net</string>
+					<string>crl.apple.com</string>
+					<string>crl.apple.com.akadns.net</string>
+					<string>crl.apple.com.edgekey.net</string>
+					<string>crl.entrust.net</string>
+					<string>crl.globalsign.com</string>
+					<string>crl.sectigo.com</string>
+					<string>crl.usertrust.com</string>
+					<string>crl3.digicert.com</string>
+					<string>crl4.digicert.com</string>
+					<string>ocsp-lb.apple.com.akadns.net</string>
+					<string>ocsp.apple.com</string>
+					<string>ocsp.apple.com.edgekey.net</string>
+					<string>ocsp.digicert.cn</string>
+					<string>ocsp.digicert.com</string>
+					<string>ocsp.entrust.net</string>
+					<string>ocsp.globalsign.com</string>
+					<string>ocsp.sectigo.com</string>
+					<string>ocsp.usertrust.com</string>
+					<string>ocsp2.apple.com</string>
+					<string>ocsp2.apple.com.edgekey.net</string>
+					<string>valid.apple.com</string>
+					<string>valid.apple.com.akadns.net</string>
+					<string>valid.apple.com.edgekey.net</string>
+				</array>
+			</dict>
+			<key>OnDemandRules</key>
+			<array>
+				<dict>
+					<key>Action</key>
+					<string>Connect</string>
+					<key>InterfaceTypeMatch</key>
+					<string>WiFi</string>
+				</dict>
+				<dict>
+					<key>Action</key>
+					<string>Connect</string>
+					<key>InterfaceTypeMatch</key>
+					<string>Cellular</string>
+				</dict>
+			</array>
+			<key>PayloadDescription</key>
+			<string>Discord: @tmquoc11 | Tele: @domodd
+CHỈ ÁP DỤNG cho các domain kiểm tra chứng chỉ đã khai báo. KHÔNG đọc, KHÔNG lưu nội dung lưu lượng, KHÔNG thu thập thông tin cá nhân hay dữ liệu duyệt web.</string>
+			<key>PayloadDisplayName</key>
+			<string>Chặn Thu Hồi Cert</string>
+			<key>PayloadIdentifier</key>
+			<string>local.anti-revoke.dns.7a0f9a41-6a44-4191-b626-717378cc63e4</string>
+			<key>PayloadType</key>
+			<string>com.apple.dnsSettings.managed</string>
+			<key>PayloadUUID</key>
+			<string>5074B070-34B3-48D7-8BC5-BC05A87C00FD</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDisplayName</key>
+	<string>Chặn Thu Hồi Cert</string>
+	<key>PayloadIdentifier</key>
+	<string>local.anti-revoke.16b864ea-5e85-4f3e-b787-f5fd434639d3</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>47D5041E-73B3-4E33-B481-4697DC6564CE</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
