@@ -379,7 +379,8 @@ $("#signBtn").addEventListener("click", async () => {
 async function refresh(){
   try{
     const [a, c, h] = await Promise.all([api("/api/apps"), api("/api/certs"), api("/api/health")]);
-    APPS = a.apps || []; CERTS = c.certs || [];
+    APPS = a.apps || [];
+    CERTS = (c.certs || []).sort((x, y) => String(y.uploaded_at || "").localeCompare(String(x.uploaded_at || "")));
     BASE_URL = h.base_url || location.origin;
     if (SEL_APP && !APPS.some(x => x.id === SEL_APP)) SEL_APP = null;
   }catch(e){ showErr(e.message); }
