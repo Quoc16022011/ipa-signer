@@ -1,0 +1,12 @@
+data/
+input/
+tools/zsign/zsign.exe
+tools/zsign.zip
+tools/tunnel.log
+__pycache__/
+*.pyc
+*.zip
+DoDo-ipa-source.zip
+.git
+.gitignore
+.dockerignore
