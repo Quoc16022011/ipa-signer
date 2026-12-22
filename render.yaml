@@ -1,0 +1,8 @@
+services:
+  ipa-signer:
+    type: web
+    env: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health
+    autoDeploy: true
