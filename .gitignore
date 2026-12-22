@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+
+# Project data (state, never commit)
+data/
+input/
+tools/zsign/zsign.exe
+tools/zsign.zip
+tools/tunnel.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Releases
+*.zip
+DoDo-ipa-source.zip
