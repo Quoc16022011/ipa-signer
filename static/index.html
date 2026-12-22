@@ -263,12 +263,15 @@ async function uploadApp(file){
 }
 
 /* ---------- render ---------- */
+const certBadge = c => c.revoked === false
+  ? `<span class="m" style="font-size:12px"> · cert chưa bị thu hồi</span>`
+  : c.revoked === true ? `<span class="m" style="font-size:12px"> · cần dns</span>` : "";
 function renderCerts(){
   const live = CERTS.filter(c => !isExpired(c));
   $("#certSummary").textContent = `Quản lý chứng chỉ (${live.length})`;
   $("#certList").innerHTML = live.length ? live.map(c => `
    <div class="card" style="margin-bottom:8px"><div class="row"><div class="grow">
-    <div class="t" style="font-size:14px">${esc(c.cert_cn || c.name)}</div>
+    <div class="t" style="font-size:14px">${esc(c.cert_cn || c.name)}${certBadge(c)}</div>
    </div></div></div>`).join("")
    : `<div class="m">Chưa có chứng chỉ nào.</div>`;
 }
@@ -301,7 +304,7 @@ function renderSign(){
   if (!app) return;
   const usable = CERTS.filter(c => !isExpired(c));
   $("#signCert").innerHTML = usable.length
-    ? usable.map(c => `<option value="${c.id}">${esc(c.cert_cn || c.name)}</option>`).join("")
+    ? usable.map(c => `<option value="${c.id}">${esc(c.cert_cn || c.name)}${c.revoked === false ? " · chưa bị thu hồi" : c.revoked === true ? " · cần dns" : ""}</option>`).join("")
     : `<option value="">(chưa có chứng chỉ nào)</option>`;
   syncBundle();
 }
@@ -380,7 +383,8 @@ async function refresh(){
   try{
     const [a, c, h] = await Promise.all([api("/api/apps"), api("/api/certs"), api("/api/health")]);
     APPS = a.apps || [];
-    CERTS = (c.certs || []).sort((x, y) => (Date.parse(y.uploaded_at) || 0) - (Date.parse(x.uploaded_at) || 0) || (Date.parse(y.cert_expires) || 0) - (Date.parse(x.cert_expires) || 0));
+    const revRank = c => c.revoked === false ? 0 : c.revoked === true ? 2 : 1;
+    CERTS = (c.certs || []).sort((x, y) => revRank(x) - revRank(y) || (Date.parse(y.uploaded_at) || 0) - (Date.parse(x.uploaded_at) || 0) || (Date.parse(y.cert_expires) || 0) - (Date.parse(x.cert_expires) || 0));
     BASE_URL = h.base_url || location.origin;
     if (SEL_APP && !APPS.some(x => x.id === SEL_APP)) SEL_APP = null;
   }catch(e){ showErr(e.message); }
