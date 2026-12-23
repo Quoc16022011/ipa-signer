@@ -4,6 +4,7 @@ Usage: python tools/seed_remote.py https://your-app.onrender.com
 Reads local encrypted passwords via server.dec_pw (needs data/master.key).
 """
 import json
+import os
 import sys
 import urllib.request
 import uuid
@@ -14,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 import server  # noqa: E402
 
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "http://127.0.0.1:8787"
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 
 
 def upload(name, pw, p12, mp):
@@ -34,8 +36,10 @@ def upload(name, pw, p12, mp):
     file_field("p12", "cert.p12", p12)
     file_field("mobileprovision", "cert.mobileprovision", mp)
     body += f"--{boundary}--\r\n".encode()
-    req = urllib.request.Request(BASE + "/api/certs/upload", data=body, method="POST",
-                                 headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    headers = {"Content-Type": f"multipart/form-data; boundary={boundary}"}
+    if ADMIN_TOKEN:
+        headers["X-Admin-Token"] = ADMIN_TOKEN
+    req = urllib.request.Request(BASE + "/api/certs/upload", data=body, method="POST", headers=headers)
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.load(r)
 
