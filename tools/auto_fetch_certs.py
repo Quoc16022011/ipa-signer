@@ -70,7 +70,7 @@ def get_existing_certs():
 
 def parse_mobileprovision(mp_data):
     """Extract basic info from .mobileprovision (XML plist)."""
-    text = mp_data.decode("utf-8", "replace", errors="replace")
+    text = mp_data.decode("utf-8", errors="replace")
     info = {}
     
     # ExpirationDate
