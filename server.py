@@ -47,6 +47,15 @@ def purge_signed():
                 shutil.rmtree(d, ignore_errors=True)
         except OSError:
             pass
+    # icon/tweak tải lên mà phiên ký bị bỏ dở (job đã tự xoá trong finally)
+    tmp_cutoff = time.time() - max(SIGNED_TTL, 3600)
+    for pat in ("icon-*", "tweak-*"):
+        for p in WORK_DIR.glob(pat):
+            try:
+                if p.is_file() and p.stat().st_mtime < tmp_cutoff:
+                    p.unlink()
+            except OSError:
+                pass
 
 
 def _purge_loop():
@@ -70,7 +79,10 @@ MAX_BODY = int(os.environ.get("MAX_BODY_MB", "400")) * 1024 * 1024  # default 40
 MAX_CONCURRENT_SIGNS = max(1, int(os.environ.get("MAX_CONCURRENT_SIGNS", "2")))
 MAX_JOBS_KEPT = 100
 SIGN_SEM = threading.Semaphore(MAX_CONCURRENT_SIGNS)
+SIGN_QUEUE: list = []  # jid đang chờ ký; bảo vệ bằng JOBS_LOCK
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
+ICON_MAX = 5 * 1024 * 1024  # 5 MB cho icon app tuỳ chỉnh
+TWEAK_MAX = 100 * 1024 * 1024  # 100 MB cho tweak .dylib/.deb
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -276,6 +288,104 @@ def import_app_bytes(data: bytes, filename: str) -> dict:
             except Exception: pass
         try: tmp.unlink()
         except OSError: pass
+
+# ---------------------------------------------------------------- app icon
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+def png_icon_bytes(data: bytes) -> bytes:
+    """PNG giữ nguyên; JPEG/WebP chuyển sang PNG nếu có Pillow, ngược lại báo lỗi rõ."""
+    if not data:
+        raise ValueError("File icon rỗng.")
+    if data.startswith(PNG_MAGIC):
+        return data
+    try:
+        from PIL import Image
+    except ImportError:
+        raise ValueError("Máy chủ chưa cài Pillow: chỉ nhận icon PNG (JPEG/WebP cần Pillow).")
+    import io
+    try:
+        im = Image.open(io.BytesIO(data))
+        im.load()
+        out = io.BytesIO()
+        im.convert("RGBA").save(out, format="PNG")
+        return out.getvalue()
+    except Exception:
+        raise ValueError("File icon không đọc được (chỉ nhận PNG/JPEG/WebP).")
+
+def replace_app_icons(ipa_path: Path, icon_png: bytes) -> int:
+    """Ghi đè các PNG icon ở gốc Payload/*.app (theo CFBundleIcons / AppIcon*) bằng icon_png.
+
+    Sửa trực tiếp ipa_path (ghi file tạm rồi thay thế). Trả về số file icon đã thay.
+    """
+    import plistlib
+    zin = zipfile.ZipFile(ipa_path)
+    tmp = ipa_path.with_name(ipa_path.name + ".icons")
+    try:
+        infos = zin.infolist()
+        names = [i.filename for i in infos]
+        app_dirs = sorted({n.split("/")[1] for n in names
+                           if n.startswith("Payload/") and n.count("/") >= 2 and n.split("/")[1].endswith(".app")})
+        targets = set()
+        for app in app_dirs:
+            root = f"Payload/{app}/"
+            p = root + "Info.plist"
+            if p not in names:
+                continue
+            try:
+                info = plistlib.loads(zin.read(p))
+            except Exception:
+                continue
+            bases = []
+            for keyset in ("CFBundleIcons", "CFBundleIcons~ipad"):
+                prim = (info.get(keyset) or {}).get("CFBundlePrimaryIcon") or {}
+                bases += prim.get("CFBundleIconFiles") or []
+                if prim.get("CFBundleIconName"):
+                    bases.append(prim["CFBundleIconName"])
+            bases = [str(b).removesuffix(".png") for b in bases]
+            for n in names:
+                if not n.startswith(root) or "/" in n[len(root):] or not n.lower().endswith(".png"):
+                    continue
+                stem = Path(n).stem
+                if stem.lower().startswith("appicon") or any(stem == b or stem.startswith(b) for b in bases):
+                    targets.add(n)
+        if not targets:
+            return 0
+        with zipfile.ZipFile(tmp, "w") as zout:
+            for i in infos:
+                zout.writestr(i, icon_png if i.filename in targets else zin.read(i.filename))
+    finally:
+        zin.close()
+    os.replace(tmp, ipa_path)
+    return len(targets)
+
+def prepare_ipa_for_sign(src: Path, dst: Path, remove_extensions: bool = False, file_sharing: bool = False):
+    """Chuẩn bị IPA nguồn trước khi ký: có thể bỏ PlugIns/Extensions và bật File Sharing.
+
+    Khi không cần sửa gì thì chỉ copy; ngược lại ghi lại zip giữ nguyên thứ tự entry.
+    """
+    if not (remove_extensions or file_sharing):
+        shutil.copy2(src, dst)
+        return
+    import plistlib
+    with zipfile.ZipFile(src) as zin:
+        app_dirs = sorted({n.split("/")[1] for n in zin.namelist()
+                           if n.startswith("Payload/") and n.count("/") >= 2 and n.split("/")[1].endswith(".app")})
+        with zipfile.ZipFile(dst, "w") as zout:
+            for info in zin.infolist():
+                n = info.filename
+                if remove_extensions and any(n.startswith(f"Payload/{a}/PlugIns/") or
+                                             n.startswith(f"Payload/{a}/Extensions/") for a in app_dirs):
+                    continue
+                data = zin.read(n)
+                if file_sharing and any(n == f"Payload/{a}/Info.plist" for a in app_dirs):
+                    try:
+                        pl = plistlib.loads(data)
+                        pl["UIFileSharingEnabled"] = True
+                        pl["LSSupportsOpeningDocumentsInPlace"] = True
+                        data = plistlib.dumps(pl, fmt=plistlib.FMT_XML)
+                    except Exception:
+                        pass  # Info.plist lạ: giữ nguyên thay vì làm hỏng IPA
+                zout.writestr(info, data)
 
 # ---------------------------------------------------------------- cert parsing
 def cert_info(cert) -> dict:
@@ -520,8 +630,33 @@ def build_entitlements(cert_meta: dict, bundle_id: str) -> dict:
     # keychain-access-groups giữ nguyên theo profile (đã gồm prefix.* nếu có)
     return ent
 
+def friendly_sign_error(msg: str) -> str:
+    """Dịch lỗi zsign/upload thường gặp sang câu tiếng Việt ngắn, dễ hiểu."""
+    m = (msg or "").lower()
+    rules = [
+        (("mac verify", "wrong password", "invalid password", "bad decrypt", "pkcs12", "mật khẩu"),
+         "Mật khẩu .p12 không đúng hoặc file chứng chỉ hỏng. Kiểm tra lại mật khẩu rồi thử lại."),
+        (("encrypted", "encryption", "fairplay", "cryptid"),
+         "IPA bị mã hoá (bản App Store) hoặc hỏng nên không ký được. Hãy dùng IPA đã giải mã."),
+        (("no space", "disk full", "enospc"),
+         "Máy chủ hết dung lượng lưu trữ. Xoá bớt IPA/bản đã ký cũ rồi thử lại."),
+        (("bundle identifier", "bundle id", "invalid bundle", "app id"),
+         "Bundle ID không hợp lệ hoặc không khớp chứng chỉ. Kiểm tra lại Bundle ID và cert."),
+        (("unzip", "bad zip", "not a zip", "corrupt"),
+         "File IPA hỏng hoặc không giải nén được. Hãy upload lại file IPA khác."),
+        (("exec format", "cannot execute", "permission denied"),
+         "Binary zsign lỗi hoặc sai nền tảng. Cài lại zsign đúng bản cho máy chủ."),
+        (("not found", "no such file"),
+         "Thiếu file cần thiết trong IPA hoặc trên máy chủ. Thử upload lại IPA."),
+    ]
+    for keys, friendly in rules:
+        if any(k in m for k in keys):
+            return friendly
+    return ""
+
 def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: str, bundle_version: str,
-                 cleanup: bool = False, ephemeral_cert: bool = False):
+                 cleanup: bool = False, ephemeral_cert: bool = False, icon_id: str | None = None,
+                 tweak_id: str | None = None, remove_extensions: bool = False, file_sharing: bool = False):
     import plistlib
     work = WORK_DIR / jid
     acquired = False
@@ -530,6 +665,8 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         log.info("sign %s bắt đầu app=%s cert=%s bundle=%s", jid, app_id, cert_id, bundle_id)
         SIGN_SEM.acquire()
         acquired = True
+        with JOBS_LOCK:
+            if jid in SIGN_QUEUE: SIGN_QUEUE.remove(jid)
         app_meta = read_meta(APPS_DIR, app_id)
         cert_meta = read_meta(CERTS_DIR, cert_id)
         if not app_meta: raise ValueError("Không tìm thấy IPA.")
@@ -547,19 +684,48 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         cert_dir = CERTS_DIR / cert_id
         app_dir = APPS_DIR / app_id
         work.mkdir(parents=True, exist_ok=True)
+        # chuẩn bị IPA nguồn: thay icon, bỏ Extensions/PlugIns, bật File Sharing
+        sign_src = app_dir / "app.ipa"
+        icon_png = None
+        icon_note = None
+        tweak_path = None
+        if tweak_id:
+            if not valid_id(tweak_id):
+                raise ValueError("tweakId không hợp lệ.")
+            found = sorted(WORK_DIR.glob(f"tweak-{tweak_id}.*"))
+            if not found:
+                raise ValueError("Tweak tải lên không còn trên máy chủ, hãy tải lại tweak.")
+            tweak_path = found[0]
+        if icon_id:
+            if not valid_id(icon_id):
+                raise ValueError("iconId không hợp lệ.")
+            icon_path = WORK_DIR / f"icon-{icon_id}.png"
+            if not icon_path.exists():
+                raise ValueError("Icon tải lên không còn trên máy chủ, hãy tải lại icon.")
+            icon_png = icon_path.read_bytes()
+        if icon_id or remove_extensions or file_sharing:
+            src_ipa = work / "src.ipa"
+            prepare_ipa_for_sign(sign_src, src_ipa, remove_extensions=remove_extensions, file_sharing=file_sharing)
+            sign_src = src_ipa
+            if icon_id:
+                n_icons = replace_app_icons(src_ipa, icon_png)
+                icon_note = f"Đã thay {n_icons} file icon trong app."
         ent_path = work / "entitlements.plist"
         ent_path.write_bytes(plistlib.dumps(build_entitlements(cert_meta, bundle_id), fmt=plistlib.FMT_XML))
         out_ipa = work / "signed.ipa"
         zt = work / "zsign_tmp"; zt.mkdir(exist_ok=True)
         cmd = [str(zsign_bin), "-k", str(cert_dir / "cert.p12"), "-m", str(cert_dir / "cert.mobileprovision"),
                "-p", password, "-b", bundle_id, "-e", str(ent_path), "-t", str(zt),
-               "-o", str(out_ipa), str(app_dir / "app.ipa")]
+               "-o", str(out_ipa), str(sign_src)]
         if app_name and app_name.strip():
             cmd[1:1] = ["-n", app_name.strip()]
         if bundle_version and bundle_version.strip():
             cmd[1:1] = ["-r", bundle_version.strip()]
+        if tweak_path:
+            cmd[-1:-1] = ["-l", str(tweak_path)]
         set_job(jid, status="running", progress=5, app_id=app_id, cert_id=cert_id,
-                bundle_id=bundle_id, title=app_name or app_meta.get("name"))
+                bundle_id=bundle_id, title=app_name or app_meta.get("name"),
+                log=(JOBS.get(jid, {}).get("log", []) + ([icon_note] if icon_note else [])))
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 text=True, errors="replace", bufsize=1)
         pct = 5
@@ -573,7 +739,8 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
                 if len(JOBS[jid]["log"]) > 300: JOBS[jid]["log"] = JOBS[jid]["log"][-300:]
         rc = proc.wait()
         if rc != 0 or not out_ipa.exists():
-            raise RuntimeError(f"zsign thất bại (mã {rc}). Xem log bên dưới.")
+            tail = " ".join(JOBS.get(jid, {}).get("log", [])[-8:])[-400:]
+            raise RuntimeError(f"zsign thất bại (mã {rc}). {tail}".strip())
         # verify + meta
         signed_meta_src, _z = parse_ipa(out_ipa)
         icon_name = signed_meta_src.pop("_icon_name", None)
@@ -585,8 +752,8 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         sid = uuid.uuid4().hex
         dest = SIGNED_DIR / sid; dest.mkdir(parents=True, exist_ok=True)
         shutil.copy2(out_ipa, dest / "app.ipa")
-        if icon_bytes:
-            (dest / "icon.png").write_bytes(icon_bytes)
+        if icon_png or icon_bytes:
+            (dest / "icon.png").write_bytes(icon_png or icon_bytes)
         rec = {
             "id": sid,
             "title": app_name.strip() if app_name and app_name.strip() else signed_meta_src.get("name"),
@@ -608,9 +775,12 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         log.info("sign %s xong -> %s", jid, sid)
     except Exception as e:
         log.exception("sign %s thất bại app=%s cert=%s", jid, app_id, cert_id)
+        err_msg = friendly_sign_error(str(e)) or str(e)
         set_job(jid, status="error", progress=JOBS.get(jid, {}).get("progress", 0),
-                error=str(e), log=(JOBS.get(jid, {}).get("log", []) + [f"LỖI: {e}"]))
+                error=err_msg, log=(JOBS.get(jid, {}).get("log", []) + [f"LỖI: {err_msg}"]))
     finally:
+        with JOBS_LOCK:
+            if jid in SIGN_QUEUE: SIGN_QUEUE.remove(jid)
         if acquired:
             SIGN_SEM.release()
         # luôn dọn IPA nguồn / cert tạm kể cả khi ký thất bại
@@ -618,6 +788,13 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
             shutil.rmtree(APPS_DIR / app_id, ignore_errors=True)
         if ephemeral_cert and valid_id(cert_id):
             shutil.rmtree(CERTS_DIR / cert_id, ignore_errors=True)
+        if icon_id and valid_id(icon_id):
+            try: (WORK_DIR / f"icon-{icon_id}.png").unlink()
+            except OSError: pass
+        if tweak_id and valid_id(tweak_id):
+            for p in WORK_DIR.glob(f"tweak-{tweak_id}.*"):
+                try: p.unlink()
+                except OSError: pass
         shutil.rmtree(work, ignore_errors=True)
 
 def manifest_for(rec: dict, base: str) -> bytes:
@@ -814,6 +991,12 @@ class Handler(BaseHTTPRequestHandler):
                 if STATIC_IDX.exists():
                     return self.send_bytes(200, STATIC_IDX.read_bytes(), "text/html; charset=utf-8")
                 return self.send_bytes(200, b"<h1>IPA Signer</h1>", "text/html")
+            # QR donate tĩnh
+            if method == "GET" and path == "/donate-qr.jpg":
+                fpath = ROOT / "static" / "donate-qr.jpg"
+                if fpath.exists():
+                    return self.send_bytes(200, fpath.read_bytes(), "image/jpeg")
+                return self.send_json(404, {"error": "File không tồn tại."})
             # nguồn gốc bản build (zip) — chỉ bật khi ENABLE_SOURCE_ZIP=1
             if method == "GET" and path == "/source.zip":
                 if os.environ.get("ENABLE_SOURCE_ZIP") != "1":
@@ -902,6 +1085,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                                             "base_url": self.base_url(),
                                             "auth_enabled": bool(cfg.get("admin_token")),
                                             "signed_ttl": SIGNED_TTL,
+                                            "max_upload_mb": MAX_BODY // (1024 * 1024),
                                             "discord_url": cfg.get("discord_url", "https://discord.com/users/1507631783938752622"),
                                             "telegram_url": cfg.get("telegram_url", "https://t.me/domodd")})
             if method == "GET" and path == "/api/config":
@@ -916,7 +1100,11 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 return self.send_json(200, {"signed": list_meta(SIGNED_DIR)})
             m = re.match(r"^/api/jobs/([0-9a-f]{32})$", path)
             if method == "GET" and m:
-                j = JOBS.get(m.group(1))
+                jid = m.group(1)
+                with JOBS_LOCK:
+                    j = dict(JOBS[jid]) if jid in JOBS else None
+                    if j is not None:
+                        j["queue_ahead"] = max(0, SIGN_QUEUE.index(jid)) if jid in SIGN_QUEUE else 0
                 if not j: return self.send_json(404, {"error": "Không thấy job ký."})
                 return self.send_json(200, j)
             # API POST cấu hình
@@ -944,6 +1132,51 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
                 return self.send_json(200, {"ok": True, "app": meta})
+            # upload icon app tuỳ chỉnh (tạm trong WORK_DIR, dùng 1 lần khi ký)
+            if method == "POST" and path == "/api/icons/upload":
+                if not self.require_auth(): return
+                try:
+                    clen = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    clen = 0
+                if clen > ICON_MAX + 1024 * 1024:
+                    return self.send_json(413, {"error": "Icon quá lớn (tối đa 5 MB)."})
+                parts, files = parse_multipart(self.read_body(), self.headers.get("Content-Type"))
+                f = files.get("icon") or files.get("file")
+                if not f: return self.send_json(400, {"error": "Thiếu file icon (field 'icon')."})
+                fname, data = f
+                if len(data) > ICON_MAX:
+                    return self.send_json(413, {"error": "Icon quá lớn (tối đa 5 MB)."})
+                try:
+                    png = png_icon_bytes(data)
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
+                icon_id = uuid.uuid4().hex
+                WORK_DIR.mkdir(parents=True, exist_ok=True)
+                (WORK_DIR / f"icon-{icon_id}.png").write_bytes(png)
+                return self.send_json(200, {"ok": True, "iconId": icon_id})
+            # upload tweak (.dylib/.deb) tuỳ chọn, dùng 1 lần khi ký
+            if method == "POST" and path == "/api/tweaks/upload":
+                if not self.require_auth(): return
+                try:
+                    clen = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    clen = 0
+                if clen > TWEAK_MAX + 1024 * 1024:
+                    return self.send_json(413, {"error": "Tweak quá lớn (tối đa 100 MB)."})
+                parts, files = parse_multipart(self.read_body(), self.headers.get("Content-Type"))
+                f = files.get("tweak") or files.get("file")
+                if not f: return self.send_json(400, {"error": "Thiếu file tweak (field 'tweak')."})
+                fname, data = f
+                ext = Path(fname).suffix.lower()
+                if ext not in (".dylib", ".deb"):
+                    return self.send_json(400, {"error": "Chỉ nhận tweak .dylib hoặc .deb."})
+                if len(data) > TWEAK_MAX:
+                    return self.send_json(413, {"error": "Tweak quá lớn (tối đa 100 MB)."})
+                tweak_id = uuid.uuid4().hex
+                WORK_DIR.mkdir(parents=True, exist_ok=True)
+                (WORK_DIR / f"tweak-{tweak_id}{ext}").write_bytes(data)
+                return self.send_json(200, {"ok": True, "tweakId": tweak_id, "name": fname})
             # upload cert
             if method == "POST" and path == "/api/certs/upload":
                 if not self.require_auth(): return
@@ -1029,6 +1262,18 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 bundle_id = str(body.get("bundleId", "")).strip()
                 app_name = str(body.get("appName", "")).strip()
                 bundle_version = str(body.get("bundleVersion", "")).strip()
+                icon_id = str(body.get("iconId", "")).strip()
+                tweak_id = str(body.get("tweakId", "")).strip()
+                if icon_id:
+                    if not valid_id(icon_id):
+                        return self.send_json(400, {"error": "iconId không hợp lệ."})
+                    if not (WORK_DIR / f"icon-{icon_id}.png").exists():
+                        return self.send_json(400, {"error": "Icon không tồn tại hoặc đã hết hạn, tải lại icon."})
+                if tweak_id:
+                    if not valid_id(tweak_id):
+                        return self.send_json(400, {"error": "tweakId không hợp lệ."})
+                    if not list(WORK_DIR.glob(f"tweak-{tweak_id}.*")):
+                        return self.send_json(400, {"error": "Tweak không tồn tại hoặc đã hết hạn, tải lại tweak."})
                 if not (valid_id(app_id) and valid_id(cert_id)):
                     return self.send_json(400, {"error": "Chọn IPA và chứng chỉ."})
                 cert_meta = read_meta(CERTS_DIR, cert_id)
@@ -1039,9 +1284,13 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 if not bundle_id: bundle_id = fixed or (read_meta(APPS_DIR, app_id) or {}).get("bundle_id", "")
                 jid = uuid.uuid4().hex
                 set_job(jid, status="running", progress=2, log=["Bắt đầu ký…"])
+                with JOBS_LOCK:
+                    SIGN_QUEUE.append(jid)
                 t = threading.Thread(target=run_sign_job,
                                      args=(jid, app_id, cert_id, bundle_id, app_name, bundle_version,
-                                           bool(body.get("cleanup")), bool(body.get("ephemeralCert"))),
+                                           bool(body.get("cleanup")), bool(body.get("ephemeralCert")),
+                                           icon_id or None, tweak_id or None,
+                                           bool(body.get("removeExtensions")), bool(body.get("fileSharing"))),
                                      daemon=True)
                 t.start()
                 return self.send_json(200, {"ok": True, "jobId": jid})
