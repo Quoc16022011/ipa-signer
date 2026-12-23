@@ -7,6 +7,7 @@ __pycache__/
 # Project data (state, never commit)
 data/
 input/
+logs/
 tools/zsign/zsign.exe
 tools/zsign.zip
 tools/tunnel.log
