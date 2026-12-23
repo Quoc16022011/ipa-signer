@@ -497,19 +497,10 @@ function showInstall(res){
     <div class="actions" style="margin-top:8px">
       <button class="btn ghost" id="copyInstallBtn" type="button">Copy link cài</button>
       <a class="btn ghost" href="${installUrl}" target="_blank" rel="noopener">Trang cài iPhone</a>
-      <button class="btn ghost" id="checkRevBtn" type="button">Check OCSP</button>
-    </div>
-    <div class="hint" id="revResult"></div></div>`;
+    </div></div>`;
   $("#copyInstallBtn").addEventListener("click", async () => {
     try{ await navigator.clipboard.writeText(installUrl); showOk("Đã copy link: " + installUrl); }
     catch(e){ prompt("Copy link cài đặt:", installUrl); }
-  });
-  $("#checkRevBtn").addEventListener("click", async () => {
-    const out = $("#revResult"); out.textContent = "Đang kiểm tra OCSP…";
-    try{
-      const r = await api("/api/signed/" + res.id + "/check-revocation", {method:"POST"});
-      out.textContent = `OCSP: ${r.ocsp || "không rõ"}${r.expires ? " · Hết hạn: " + r.expires : ""}`;
-    }catch(e){ out.textContent = "Lỗi kiểm tra: " + e.message; }
   });
 }
 const dnsModal = $("#dnsModal");
