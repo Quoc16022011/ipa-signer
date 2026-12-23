@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
-<title>DoDo ipa</title>
+<title>DoDo IPA</title>
 <style>
 :root{
   --bg:#080808; --card:#141414; --raised:#1b1b1b; --line:#303030;
@@ -46,8 +46,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 img.ic{width:52px;height:52px;border-radius:12px;background:#000;object-fit:cover;border:1px solid var(--line);flex:none}
 .grow{flex:1;min-width:0}
 .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m{color:var(--mut);font-size:12px;word-break:break-all}
+.m{color:var(--mut);font-size:12px;overflow-wrap:break-word}
 .badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);vertical-align:2px}
+#certList .t,#appList .t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip}
 
 /* buttons */
 .btn{background:var(--raised);border:1px solid var(--line);color:var(--txt);border-radius:var(--r-sm);padding:9px 14px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-block;text-align:center;text-decoration:none;line-height:1.4;transition:background .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),opacity .18s var(--ease)}
@@ -59,7 +60,8 @@ img.ic{width:52px;height:52px;border-radius:12px;background:#000;object-fit:cove
 .btn.danger{background:transparent;border-color:transparent;color:var(--mut)}
 .btn.danger:hover{color:#fff;border-color:var(--line);background:transparent}
 .btn.ghost{background:transparent}
-.btn.dns{font-size:15px;font-weight:800;padding:10px 18px;letter-spacing:.2px}
+.btn.dns{background:#fff;border-color:#fff;color:#000;font-size:15px;font-weight:800;padding:10px 18px;letter-spacing:.2px}
+.btn.dns:hover{background:#e6e6e6;border-color:#e6e6e6;color:#000}
 .top-actions{display:flex;align-items:center;gap:8px;flex:none}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(4px)}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-width:480px;width:100%;max-height:86vh;max-height:88dvh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -150,8 +152,12 @@ details.acc[open]>summary{margin-bottom:12px}
   .seg label{padding:10px 6px;font-size:12.5px}
   .actions .btn{min-height:44px}
   pre.log{font-size:10.5px}
-  #certList .t,#appList .t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip}
-  #dnsModal .modal{padding:16px;max-height:88dvh}
+  #dnsModal .modal{padding:14px;max-height:88dvh}
+  #dnsModal .modal-head{margin-bottom:10px}
+  #dnsModal .guide-steps{margin-bottom:10px;line-height:1.55}
+  #dnsModal .guide-steps li{margin-bottom:4px}
+  #dnsModal .warn-box,#dnsModal .tip-box{padding:10px 12px;margin-top:10px}
+  #dnsModal .actions{margin-top:10px!important}
 }
 /* iPad */
 @media(min-width:768px){
@@ -191,7 +197,7 @@ details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b
   <header class="top">
     <div class="brand">
       <div class="logo">D</div>
-      <div class="brandname">DoDo <span>ipa</span></div>
+      <div class="brandname">DoDo <span>IPA</span></div>
     </div>
     <div class="top-actions">
       <button class="btn ghost" id="dnsGuideBtn" type="button" style="padding:10px 14px;font-size:13.5px">Hướng dẫn DNS</button>
@@ -214,7 +220,7 @@ details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b
       <ol class="guide-steps">
         <li>Mở bằng <b>Safari</b>, bấm <b>Tải DNS</b> → <b>Cho phép</b>.</li>
         <li>Vào <b>Cài đặt → Đã tải về hồ sơ → Cài đặt</b>.</li>
-        <li>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, kiểm tra <b>đã chọn đúng tên hồ sơ DNS</b> vừa tải.</li>
+        <li>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, kiểm tra <b>đã chọn đúng tên hồ sơ DNS</b> vừa tải (không để chế độ Tự động, phải chọn thủ công đúng tên hồ sơ DNS).</li>
         <li>Quay lại ký/cài IPA, vào <b>VPN &amp; Quản lý thiết bị → Tin cậy</b> cert. Nếu iOS mới yêu cầu <b>khởi động lại</b> sau khi tin cậy thì làm theo.</li>
       </ol>
       <div class="warn-box">
@@ -370,7 +376,8 @@ function fmtDate(iso){
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d)) return "";
-  return d.toLocaleDateString("vi-VN");
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 const certBadge = c => c.revoked === false
   ? `<span class="badge" style="color:#4ade80;border-color:#264b34">● Hoạt động</span>`
