@@ -1039,7 +1039,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
 <img src="/files/{rec['id']}/icon.png" alt=""><h2>{title}</h2>
 <div class="small">{bid}<br>Phiên bản {ver}</div>
 <a class="btn" href="{itms}">Cài đặt</a>
-<div class="small">Mở bằng Safari trên iPhone. Nếu không hiện hộp thoại cài: tin cậy chứng chỉ doanh nghiệp trong Cài đặt &gt; Cài đặt chung &gt; VPN &amp; Quản lý thiết bị.<br><br>Link này chỉ sống 15 phút kể từ lúc ký, sau đó tự hết hạn.</div>
+<div class="small">Không hiện hộp thoại cài? Mở link này bằng Safari (không dùng trình duyệt trong app). Sau khi cài xong, vào Cài đặt &gt; Cài đặt chung &gt; VPN &amp; Quản lý thiết bị để tin cậy chứng chỉ rồi mở app.<br><br>Link này chỉ sống 15 phút kể từ lúc ký, sau đó tự hết hạn.</div>
 <a class="back" href="/">← Về trang ký IPA</a>
 </div></body></html>"""
                 return self.send_bytes(200, html.encode(), "text/html; charset=utf-8")
