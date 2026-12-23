@@ -56,7 +56,21 @@ img.ic{width:52px;height:52px;border-radius:12px;background:#000;object-fit:cove
 .btn.danger{background:transparent;border-color:transparent;color:var(--mut)}
 .btn.danger:hover{color:#fff;border-color:var(--line);background:transparent}
 .btn.ghost{background:transparent}
-.btn.dns{font-size:16px;font-weight:800;padding:11px 20px;letter-spacing:.2px}
+.btn.dns{font-size:15px;font-weight:800;padding:10px 18px;letter-spacing:.2px}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(4px)}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-width:480px;width:100%;max-height:86vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal-head b{font-size:15px}
+.modal-close{background:transparent;border:1px solid var(--line);color:var(--mut);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center;transition:border-color .18s var(--ease),color .18s var(--ease)}
+.modal-close:hover{border-color:#fff;color:#fff}
+.guide-steps{margin:0 0 14px;padding-left:18px;color:var(--mut);font-size:13px;line-height:1.65}
+.guide-steps li{margin-bottom:6px}
+.guide-steps b{color:var(--txt)}
+.warn-box{border:1px solid #4d3a19;background:#17130c;border-left:3px solid #fbbf24;border-radius:var(--r-sm);padding:12px 14px;font-size:12.5px;line-height:1.6;color:#e5e5e5}
+.warn-box .wt{color:#fbbf24;font-weight:700;font-size:13px;margin-bottom:6px}
+.warn-box ul{margin:6px 0 0;padding-left:18px;color:#d4d4d4}
+.warn-box li{margin-bottom:3px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .actions .btn{flex:1;min-height:38px}
 
@@ -139,9 +153,42 @@ details.acc[open]>summary{margin-bottom:12px}
       <div class="logo">D</div>
       <div class="brandname">DoDo <span>ipa</span></div>
     </div>
-    <a class="btn ghost dns" href="/dns.mobileconfig">Tải DNS</a>
+    <div class="top-actions">
+      <button class="btn ghost" id="dnsGuideBtn" type="button" style="padding:10px 14px;font-size:13.5px">Hướng dẫn DNS</button>
+      <a class="btn ghost dns" href="/dns.mobileconfig">Tải DNS</a>
+    </div>
   </header>
-  <div class="sub">Ký IPA bằng chứng chỉ của bạn · Discord <a href="https://discord.com/" target="_blank" rel="noopener">@tmquoc11</a> · Tele <a href="https://t.me/domodd" target="_blank" rel="noopener">@domodd</a></div>
+  <div class="sub">Ký IPA bằng chứng chỉ doanh nghiệp free · Discord <a id="discordLink" href="https://discord.com/users/1507631783938752622" target="_blank" rel="noopener">@tmquoc11</a> · Tele <a id="telegramLink" href="https://t.me/domodd" target="_blank" rel="noopener">@domodd</a></div>
+
+  <!-- MODAL HƯỚNG DẪN DNS -->
+  <div class="modal-bg hide" id="dnsModal" role="dialog" aria-modal="true" aria-labelledby="dnsModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <b id="dnsModalTitle">Hướng dẫn cài &amp; dùng DNS</b>
+        <button class="modal-close" id="dnsModalClose" type="button" aria-label="Đóng">×</button>
+      </div>
+      <ol class="guide-steps">
+        <li>Mở web bằng <b>Safari</b> trên iPhone/iPad rồi bấm <b>Tải DNS</b> → chọn <b>Cho phép</b>.</li>
+        <li>Vào <b>Cài đặt → Đã tải về hồ sơ → Cài đặt</b> (nhập mật khẩu máy nếu có).</li>
+        <li>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b> và đảm bảo cấu hình đã được bật.</li>
+        <li>Sau đó quay lại ký/cài IPA như bình thường; với cert doanh nghiệp free, vào <b>VPN &amp; Quản lý thiết bị → Tin cậy</b> chứng chỉ trước khi mở app.</li>
+        <li>Trên các bản iOS mới, sau khi cài IPA có cert doanh nghiệp và tin cậy chứng chỉ, máy có thể yêu cầu <b>khởi động lại</b> — cứ làm theo hướng dẫn trên màn hình.</li>
+      </ol>
+      <div class="warn-box">
+        <div class="wt">⚠️ CẢNH BÁO QUAN TRỌNG</div>
+        <div>Không bật <b>VPN</b> và không <b>tắt nguồn</b> thiết bị khi đang dùng DNS — có thể gây lỗi DNS khiến kết nối mạng hoặc dịch vụ liên quan bị gián đoạn.</div>
+        <ul>
+          <li>Duy trì kết nối mạng ổn định.</li>
+          <li>Tránh tự ý thay đổi cài đặt mạng hoặc máy chủ DNS.</li>
+          <li>Không dùng ứng dụng VPN / ẩn IP trong lúc sử dụng.</li>
+        </ul>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <a class="btn primary" href="/dns.mobileconfig">Tải DNS</a>
+        <button class="btn ghost" id="dnsModalOk" type="button">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
 
   <div class="err" id="errBox"></div>
   <div class="okmsg" id="okBox"></div>
@@ -178,13 +225,17 @@ details.acc[open]>summary{margin-bottom:12px}
         <div><label>File .mobileprovision</label><input type="file" id="mpFile" accept=".mobileprovision,.provisionprofile"></div>
       </div>
       <label>Mật khẩu .p12</label><input id="certPw" type="password" autocomplete="current-password" placeholder="Mật khẩu của file .p12">
-      <div class="hint">Cert tự nhập được lưu lại vào danh sách chứng chỉ sau khi ký.</div>
+      <div class="hint">Cert tự nhập chỉ dùng để ký 1 lần và tự xoá khỏi máy chủ ngay sau khi ký (kể cả khi ký lỗi).</div>
     </div>
 
-    <label>Bundle ID sau ký</label><input id="signBundle">
+    <div class="grid2">
+      <div><label>Bundle ID sau ký</label><input id="signBundle"></div>
+      <div><label>Tên app mới (tuỳ chọn)</label><input id="signAppName" placeholder="Giữ nguyên nếu để trống"></div>
+    </div>
+    <label>Phiên bản mới (tuỳ chọn)</label><input id="signVersion" placeholder="Giữ nguyên nếu để trống">
     <div class="hint" id="bundleHint"></div>
 
-    <div class="hint">IPA nguồn và cert tự nhập được tự xoá khỏi máy chủ ngay sau khi ký xong.</div>
+    <div class="hint">IPA nguồn và cert tự nhập được tự xoá khỏi máy chủ ngay sau khi ký xong (kể cả khi lỗi). Link cài có hiệu lực tạm thời (~15 phút).</div>
 
     <div class="actions"><button class="btn primary" id="signBtn">Ký IPA</button></div>
 
@@ -263,17 +314,30 @@ async function uploadApp(file){
 }
 
 /* ---------- render ---------- */
+function fmtDate(iso){
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.toLocaleDateString("vi-VN");
+}
 const certBadge = c => c.revoked === false
-  ? `<span class="m" style="font-size:12px"> · cert chưa bị thu hồi</span>`
-  : c.revoked === true ? `<span class="m" style="font-size:12px"> · cần dns</span>` : "";
+  ? `<span class="badge" style="color:#4ade80;border-color:#264b34">● Hoạt động</span>`
+  : c.revoked === true
+    ? `<span class="badge" style="color:#fbbf24;border-color:#4d3a19">● Thu hồi · cần DNS</span>`
+    : `<span class="badge">● Chưa rõ</span>`;
 function renderCerts(){
   const live = CERTS.filter(c => !isExpired(c));
-  $("#certSummary").textContent = `Quản lý chứng chỉ (${live.length})`;
-  $("#certList").innerHTML = live.length ? live.map(c => `
+  $("#certSummary").textContent = `Quản lý chứng chỉ (${live.length} còn hạn / ${CERTS.length})`;
+  $("#certList").innerHTML = live.length ? live.map(c => {
+    const exp = fmtDate(c.profile_expires || c.cert_expires);
+    const kind = c.fixed_bundle_id ? `Cố định: ${esc(c.fixed_bundle_id)}` : "Wildcard";
+    return `
    <div class="card" style="margin-bottom:8px"><div class="row"><div class="grow">
-    <div class="t" style="font-size:14px">${esc(c.cert_cn || c.name)}${certBadge(c)}</div>
-   </div></div></div>`).join("")
-   : `<div class="m">Chưa có chứng chỉ nào.</div>`;
+    <div class="t" style="font-size:14px">${esc(c.cert_cn || c.name)} ${certBadge(c)}</div>
+    <div class="m">${kind}${exp ? " · Hết hạn " + exp : ""}${c.revocation_detail ? " · " + esc(c.revocation_detail) : ""}</div>
+   </div></div></div>`;
+  }).join("")
+   : `<div class="m">Chưa có chứng chỉ nào còn hạn.</div>`;
 }
 function renderApps(){
   $("#appList").innerHTML = APPS.length ? APPS.map(a => `
@@ -334,6 +398,9 @@ $("#signBtn").addEventListener("click", async () => {
   hideMsgs();
   const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
   let certId = $("#signCert").value;
+  const desiredBundle = $("#signBundle").value.trim();
+  const desiredName = $("#signAppName").value.trim();
+  const desiredVer = $("#signVersion").value.trim();
   if (manual){
     const p12 = $("#p12File").files[0], mp = $("#mpFile").files[0], pw = $("#certPw").value;
     if(!p12 || !mp) return showErr("Chọn đủ file .p12 và .mobileprovision.");
@@ -345,11 +412,10 @@ $("#signBtn").addEventListener("click", async () => {
       const j = await uploadTo("/api/certs/upload", fd);
       certId = j.cert.id;
       $("#certPw").value=""; $("#p12File").value=""; $("#mpFile").value="";
-      await refresh();
     }catch(e){ $("#signBtn").disabled = false; return showErr(e.message); }
   }
   if (!certId) return showErr("Chọn chứng chỉ.");
-  const body = {appId: SEL_APP, certId, bundleId: $("#signBundle").value.trim(), cleanup: true, ephemeralCert: manual};
+  const body = {appId: SEL_APP, certId, bundleId: desiredBundle, appName: desiredName, bundleVersion: desiredVer, cleanup: true, ephemeralCert: manual};
   $("#signBtn").disabled = true; $("#signBtn").textContent = "Đang ký…";
   $("#signLog").classList.remove("hide");
   $("#signResult").classList.add("hide");
@@ -386,6 +452,8 @@ async function refresh(){
     const revRank = c => c.revoked === false ? 0 : c.revoked === true ? 2 : 1;
     CERTS = (c.certs || []).sort((x, y) => revRank(x) - revRank(y) || (Date.parse(y.uploaded_at) || 0) - (Date.parse(x.uploaded_at) || 0) || (Date.parse(y.cert_expires) || 0) - (Date.parse(x.cert_expires) || 0));
     BASE_URL = h.base_url || location.origin;
+    if (h.discord_url && $("#discordLink")) $("#discordLink").href = h.discord_url;
+    if (h.telegram_url && $("#telegramLink")) $("#telegramLink").href = h.telegram_url;
     if (SEL_APP && !APPS.some(x => x.id === SEL_APP)) SEL_APP = null;
   }catch(e){ showErr(e.message); }
   renderApps(); renderCerts(); renderSign();
@@ -393,17 +461,43 @@ async function refresh(){
 function showInstall(res){
   if (!res.id) return;
   const base = BASE_URL.replace(/\/$/,"");
+  const installUrl = base + "/install/" + res.id;
   const itms = "itms-services://?action=download-manifest&url=" + encodeURIComponent(base + "/files/" + res.id + "/manifest.plist");
   const el = $("#signResult");
   el.classList.remove("hide");
   el.innerHTML = `<div class="install-card">
     <div class="t">${esc(res.title || "Đã ký")}</div>
-    <div class="m">${esc(res.bundle_id || "")}${res.cert_cn ? " · " + esc(res.cert_cn) : ""}</div>
+    <div class="m">${esc(res.bundle_id || "")}${res.version ? " · v" + esc(res.version) : ""}${res.cert_cn ? " · " + esc(res.cert_cn) : ""}</div>
     <div class="actions">
       <a class="btn primary" href="${itms}">Cài đặt ngay</a>
       <a class="btn" href="/files/${res.id}/app.ipa">Tải .ipa</a>
-    </div></div>`;
+    </div>
+    <div class="actions" style="margin-top:8px">
+      <button class="btn ghost" id="copyInstallBtn" type="button">Copy link cài</button>
+      <a class="btn ghost" href="${installUrl}" target="_blank" rel="noopener">Trang cài iPhone</a>
+      <button class="btn ghost" id="checkRevBtn" type="button">Check OCSP</button>
+    </div>
+    <div class="hint" id="revResult"></div></div>`;
+  $("#copyInstallBtn").addEventListener("click", async () => {
+    try{ await navigator.clipboard.writeText(installUrl); showOk("Đã copy link: " + installUrl); }
+    catch(e){ prompt("Copy link cài đặt:", installUrl); }
+  });
+  $("#checkRevBtn").addEventListener("click", async () => {
+    const out = $("#revResult"); out.textContent = "Đang kiểm tra OCSP…";
+    try{
+      const r = await api("/api/signed/" + res.id + "/check-revocation", {method:"POST"});
+      out.textContent = `OCSP: ${r.ocsp || "không rõ"}${r.expires ? " · Hết hạn: " + r.expires : ""}`;
+    }catch(e){ out.textContent = "Lỗi kiểm tra: " + e.message; }
+  });
 }
+const dnsModal = $("#dnsModal");
+const openDnsModal = () => dnsModal.classList.remove("hide");
+const closeDnsModal = () => dnsModal.classList.add("hide");
+$("#dnsGuideBtn").addEventListener("click", openDnsModal);
+$("#dnsModalClose").addEventListener("click", closeDnsModal);
+$("#dnsModalOk").addEventListener("click", closeDnsModal);
+dnsModal.addEventListener("click", e => { if (e.target === dnsModal) closeDnsModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !dnsModal.classList.contains("hide")) closeDnsModal(); });
 refresh();
 </script>
 </body>
