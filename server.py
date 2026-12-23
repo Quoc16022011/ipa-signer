@@ -803,7 +803,19 @@ class Handler(BaseHTTPRequestHandler):
             m = re.match(r"^/install/([0-9a-f]{32})$", path)
             if method == "GET" and m:
                 rec = read_meta(SIGNED_DIR, m.group(1))
-                if not rec: return self.send_bytes(404, b"Khong tim thay ban da ky.", "text/plain")
+                if not rec:
+                    expired = """<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link đã hết hạn</title><style>
+body{margin:0;font-family:-apple-system,system-ui;background:#080808;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.card{text-align:center;padding:28px 24px;max-width:360px;background:#141414;border:1px solid #303030;border-radius:16px}
+a.btn{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:none;font-weight:700;font-size:17px;padding:14px;border-radius:12px}
+.small{color:#a3a3a3;font-size:13px;margin-top:10px;line-height:1.5}</style></head><body><div class="card">
+<h2>Link đã hết hạn</h2>
+<div class="small">Bản IPA đã ký chỉ được giữ trên máy chủ 15 phút để cài, sau đó tự xoá. Hãy quay lại trang ký để tạo bản mới.</div>
+<a class="btn" href="/">Về trang ký IPA</a>
+</div></body></html>"""
+                    return self.send_bytes(404, expired.encode(), "text/html; charset=utf-8")
                 base = self.base_url()
                 manifest = f"{base}/files/{rec['id']}/manifest.plist"
                 itms = "itms-services://?action=download-manifest&url=" + quote(manifest, safe="")
@@ -816,11 +828,13 @@ class Handler(BaseHTTPRequestHandler):
 body{{margin:0;font-family:-apple-system,system-ui;background:#080808;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}}
 .card{{text-align:center;padding:28px 24px;max-width:360px;background:#141414;border:1px solid #303030;border-radius:16px}} img{{width:96px;height:96px;border-radius:22px;border:1px solid #303030}}
 a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:none;font-weight:700;font-size:17px;padding:14px;border-radius:12px}}
+.back{{display:inline-block;margin-top:16px;color:#a3a3a3;font-size:14px;text-decoration:none;border-bottom:1px solid #303030}}
 .small{{color:#a3a3a3;font-size:13px;margin-top:10px;line-height:1.5}}</style></head><body><div class="card">
 <img src="/files/{rec['id']}/icon.png" alt=""><h2>{title}</h2>
 <div class="small">{bid}<br>Phiên bản {ver}</div>
 <a class="btn" href="{itms}">Cài đặt</a>
-<div class="small">Nếu không hiện hộp thoại cài: mở link này bằng Safari, và tin cậy chứng chỉ doanh nghiệp trong Cài đặt &gt; Cài đặt chung &gt; VPN &amp; Quản lý thiết bị.</div>
+<div class="small">Mở bằng Safari trên iPhone. Nếu không hiện hộp thoại cài: tin cậy chứng chỉ doanh nghiệp trong Cài đặt &gt; Cài đặt chung &gt; VPN &amp; Quản lý thiết bị.<br><br>Link này chỉ sống 15 phút kể từ lúc ký, sau đó tự hết hạn.</div>
+<a class="back" href="/">← Về trang ký IPA</a>
 </div></body></html>"""
                 return self.send_bytes(200, html.encode(), "text/html; charset=utf-8")
             # file công khai cho OTA
