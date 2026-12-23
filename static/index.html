@@ -157,6 +157,30 @@ details.acc[open]>summary{margin-bottom:12px}
   .card{padding:20px}
   .drop{padding:34px 18px}
 }
+
+/* Premium monochrome dashboard — presentation only */
+:root{--bg:#090909;--card:#141414;--raised:#202020;--line:#303030;--txt:#f5f5f5;--mut:#a8a8a8;--dim:#858585;--r:20px;--r-sm:12px}
+body{background:var(--bg);font-size:15px;line-height:1.55;padding-top:40px}
+.wrap{max-width:800px}
+header.top{padding:0 0 18px;margin:0 0 12px;border-bottom:1px solid var(--line);gap:16px}
+.logo{width:46px;height:46px;border-radius:14px;background:#fff;color:#111;font-size:25px;border:0;letter-spacing:-2px}
+.brand{gap:12px}.brandname{font-size:27px;letter-spacing:-1.2px;line-height:1.1}.brandname span{font-weight:400}
+.sub{margin:0 0 28px;font-size:13px;line-height:1.8}
+.card{padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
+.sec-title{font-size:17px;letter-spacing:-.3px;margin-bottom:16px;gap:10px}.sec-title .num{width:27px;height:27px;border-radius:9px;background:#252525;color:#ddd;font-size:12px}
+.drop{border:1px dashed #555;border-radius:16px;padding:30px 16px;background:#101010}.drop .ic-arrow{width:40px;height:40px;border-radius:12px;background:#242424;display:grid;place-items:center;margin:0 auto 12px;color:#fff;font-size:23px}.drop b{font-size:15px}.drop .hint{display:inline-block;margin-top:4px;color:var(--mut)}
+.btn{border-radius:12px;padding:10px 15px;min-height:42px;transition:background .18s,border-color .18s,transform .18s}.btn:active{transform:scale(.98)}.btn.primary{background:#f5f5f5;color:#111}.btn.dns{font-size:14px}.top-actions{gap:8px}
+#signBtn{min-height:48px;font-size:16px;font-weight:750;width:100%;letter-spacing:.1px}
+#appList .card{padding:16px 20px;background:#191919}#appList .card.sel{border-color:#bdbdbd}img.ic{width:56px;height:56px;border-radius:14px}.t{font-size:16px}.m{line-height:1.5}.badge{background:#252525}
+.seg{padding:4px;border-radius:14px;margin-bottom:16px}.seg label{padding:11px 8px;border-radius:10px}.seg label.on{background:#eaeaea}
+label{font-size:13px;margin-top:14px}input,select{border-radius:12px;background:#101010;min-height:46px}input[readonly]{background:#1a1a1a}.hint{line-height:1.55;color:var(--mut)}
+.prog{padding-top:14px;border-top:1px solid var(--line)}.bar{height:7px}.actions{gap:10px}.install-card{border-radius:18px;background:#181818;padding:20px}
+details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b1b}.modal{border-radius:22px;padding:24px}
+@media(max-width:600px){body{padding-top:20px}.card{padding:16px;border-radius:17px}.brandname{font-size:23px}.logo{width:38px;height:38px;font-size:21px}header.top{flex-wrap:wrap}.top-actions{width:100%;flex:1 1 100%}.top-actions .btn{flex:1}.sub{margin-bottom:20px}.drop{padding:22px 10px}#appList .row{flex-wrap:wrap;gap:8px}#appList .grow{min-width:120px}#appList .t{white-space:normal}input,select{font-size:16px}.modal{padding:16px}.sec-title{font-size:16px}}
+
+/* Preserve semantic warning and destructive-action colors. */
+.btn.danger{color:#f87171;border-color:#542626;background:#241414}
+.btn.danger:hover{color:#fecaca;border-color:#ef4444;background:#351919}
 </style>
 </head>
 <body>
