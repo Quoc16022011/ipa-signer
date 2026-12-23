@@ -332,15 +332,16 @@ input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;flex:none;accent
       <div class="hint">Cert tự nhập chỉ dùng để ký 1 lần và tự xoá khỏi máy chủ ngay sau khi ký (kể cả khi ký lỗi).</div>
     </div>
 
-    <div class="grid2">
-      <div><label>Bundle ID sau ký</label><input id="signBundle" autocomplete="off" spellcheck="false"></div>
-      <div><label>Tên app mới (tuỳ chọn)</label><input id="signAppName" placeholder="Giữ nguyên nếu để trống"></div>
-    </div>
+    <label>Bundle ID sau ký (tuỳ chọn)</label><input id="signBundle" autocomplete="off" spellcheck="false">
     <div class="hint" id="bundleHint"></div>
-    <label>Phiên bản mới (tuỳ chọn)</label><input id="signVersion" placeholder="Giữ nguyên nếu để trống">
 
     <details class="acc" id="advOpts" style="margin-top:16px">
       <summary>Tuỳ chọn nâng cao</summary>
+
+      <div class="grid2">
+        <div><label>Tên app mới (tuỳ chọn)</label><input id="signAppName" placeholder="Giữ nguyên nếu để trống"></div>
+        <div><label>Phiên bản mới (tuỳ chọn)</label><input id="signVersion" placeholder="Giữ nguyên nếu để trống"></div>
+      </div>
 
       <label for="signIcon">Đổi icon app</label>
       <input type="file" id="signIcon" accept="image/png,image/jpeg,image/webp">
