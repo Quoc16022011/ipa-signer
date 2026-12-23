@@ -59,7 +59,7 @@ img.ic{width:52px;height:52px;border-radius:12px;background:#000;object-fit:cove
 .btn.dns{font-size:15px;font-weight:800;padding:10px 18px;letter-spacing:.2px}
 .top-actions{display:flex;align-items:center;gap:8px;flex:none}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(4px)}
-.modal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-width:480px;width:100%;max-height:86vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-width:480px;width:100%;max-height:86vh;max-height:88dvh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .modal-head b{font-size:15px}
 .modal-close{background:transparent;border:1px solid var(--line);color:var(--mut);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center;transition:border-color .18s var(--ease),color .18s var(--ease)}
@@ -71,6 +71,12 @@ img.ic{width:52px;height:52px;border-radius:12px;background:#000;object-fit:cove
 .warn-box .wt{color:#fbbf24;font-weight:700;font-size:13px;margin-bottom:6px}
 .warn-box ul{margin:6px 0 0;padding-left:18px;color:#d4d4d4}
 .warn-box li{margin-bottom:3px}
+.tip-box{margin-top:12px;border:1px solid #1e2a3a;background:#0c1117;border-left:3px solid #60a5fa;border-radius:var(--r-sm);padding:12px 14px;font-size:12.5px;line-height:1.6;color:#e5e5e5}
+.tip-box .wt{color:#93c5fd;font-weight:700;font-size:13px;margin-bottom:6px}
+.tip-box ol{margin:6px 0 0;padding-left:18px;color:#d4d4d4}
+.tip-box li{margin-bottom:3px}
+.tip-box b{color:#fff}
+.tip-box .err-msg{color:#fca5a5}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .actions .btn{flex:1;min-height:38px}
 
@@ -78,6 +84,7 @@ img.ic{width:52px;height:52px;border-radius:12px;background:#000;object-fit:cove
 input,select{width:100%;background:#0f0f0f;color:var(--txt);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 12px;font-size:14px;font-family:inherit;margin:6px 0;transition:border-color .18s var(--ease)}
 input:focus,select:focus{outline:none;border-color:#fff}
 input[readonly]{color:var(--mut)}
+select#signCert{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 input[type=file]{padding:8px;font-size:13px;color:var(--mut)}
 label{font-size:12px;color:var(--mut);display:block;margin-top:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -127,15 +134,21 @@ details.acc[open]>summary{margin-bottom:12px}
 /* iPhone */
 @media(max-width:480px){
   body{padding-top:16px}
-  .brandname{font-size:19px}
+  header.top{flex-wrap:wrap;row-gap:10px}
+  .brandname{font-size:19px;white-space:normal}
   .logo{width:32px;height:32px;font-size:16px}
+  .top-actions{flex:1 1 100%;justify-content:stretch}
+  .top-actions .btn{flex:1 1 0;min-width:0;white-space:nowrap}
   .btn.dns{font-size:15px;padding:10px 14px}
   input,select{font-size:16px}
+  select#signCert{min-height:44px}
   .btn{min-height:44px}
   .drop{padding:22px 12px}
   .seg label{padding:10px 6px;font-size:12.5px}
   .actions .btn{min-height:44px}
   pre.log{font-size:10.5px}
+  #certList .t,#appList .t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;white-space:normal;overflow:visible;text-overflow:clip}
+  #dnsModal .modal{padding:16px;max-height:88dvh}
 }
 /* iPad */
 @media(min-width:768px){
@@ -182,6 +195,14 @@ details.acc[open]>summary{margin-bottom:12px}
           <li>Tránh tự ý thay đổi cài đặt mạng hoặc máy chủ DNS.</li>
           <li>Không dùng ứng dụng VPN / ẩn IP trong lúc sử dụng.</li>
         </ul>
+      </div>
+      <div class="tip-box">
+        <div class="wt">🔧 Cài IPA bị lỗi do cert bị thu hồi?</div>
+        <div>Nếu lúc cài/mở app iOS báo <b class="err-msg">"Không thể cài đặt ứng dụng"</b> (<span class="err-msg">Unable to Install / Download App</span>) hay <b class="err-msg">"Không thể xác minh tính toàn vẹn"</b> (<span class="err-msg">Integrity could not be verified</span>) thì thường là cert doanh nghiệp đã bị Apple thu hồi (revoked). Thử:</div>
+        <ol>
+          <li>Chọn một cert revoked khác trong danh sách rồi ký và cài lại IPA.</li>
+          <li>Kiểm tra DNS đã cài và bật chưa: <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, đồng thời tắt VPN/proxy nếu đang bật.</li>
+        </ol>
       </div>
       <div class="actions" style="margin-top:14px">
         <a class="btn primary" href="/dns.mobileconfig">Tải DNS</a>
@@ -259,6 +280,7 @@ details.acc[open]>summary{margin-bottom:12px}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shortCert = s => String(s || "").replace(/^iPhone Distribution:\s*/i, "");
 let APPS = [], CERTS = [], BASE_URL = location.origin, SEL_APP = null, polling = null;
 function isExpired(c){
   const t = Date.now();
@@ -333,7 +355,7 @@ function renderCerts(){
     const kind = c.fixed_bundle_id ? `Cố định: ${esc(c.fixed_bundle_id)}` : "Wildcard";
     return `
    <div class="card" style="margin-bottom:8px"><div class="row"><div class="grow">
-    <div class="t" style="font-size:14px">${esc(c.cert_cn || c.name)} ${certBadge(c)}</div>
+    <div class="t" style="font-size:14px">${esc(shortCert(c.cert_cn || c.name))} ${certBadge(c)}</div>
     <div class="m">${kind}${exp ? " · Hết hạn " + exp : ""}${c.revocation_detail ? " · " + esc(c.revocation_detail) : ""}</div>
    </div></div></div>`;
   }).join("")
@@ -368,7 +390,7 @@ function renderSign(){
   if (!app) return;
   const usable = CERTS.filter(c => !isExpired(c));
   $("#signCert").innerHTML = usable.length
-    ? usable.map(c => `<option value="${c.id}">${esc(c.cert_cn || c.name)}${c.revoked === false ? " · chưa bị thu hồi" : c.revoked === true ? " · cần dns" : ""}</option>`).join("")
+    ? usable.map(c => `<option value="${c.id}">${esc(shortCert(c.cert_cn || c.name))}${c.revoked === false ? " · chưa bị thu hồi" : c.revoked === true ? " · cần dns" : ""}</option>`).join("")
     : `<option value="">(chưa có chứng chỉ nào)</option>`;
   syncBundle();
 }
@@ -467,7 +489,7 @@ function showInstall(res){
   el.classList.remove("hide");
   el.innerHTML = `<div class="install-card">
     <div class="t">${esc(res.title || "Đã ký")}</div>
-    <div class="m">${esc(res.bundle_id || "")}${res.version ? " · v" + esc(res.version) : ""}${res.cert_cn ? " · " + esc(res.cert_cn) : ""}</div>
+    <div class="m">${esc(res.bundle_id || "")}${res.version ? " · v" + esc(res.version) : ""}${res.cert_cn ? " · " + esc(shortCert(res.cert_cn)) : ""}</div>
     <div class="actions">
       <a class="btn primary" href="${itms}">Cài đặt ngay</a>
       <a class="btn" href="/files/${res.id}/app.ipa">Tải .ipa</a>
