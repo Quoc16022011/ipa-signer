@@ -6,7 +6,7 @@
 - No passwords hardcoded. State lives in ./data (git-ignored).
 Run:  python server.py --host 127.0.0.1 --port 8787
 """
-import argparse, hashlib, hmac, json, os, re, shutil, ssl, struct, subprocess, sys, threading, time, uuid, zipfile
+import argparse, hashlib, hmac, html as html_mod, json, os, re, shutil, ssl, struct, subprocess, sys, threading, time, uuid, zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -37,11 +37,30 @@ INPUT_DIR = ROOT / "input"
 # ZSIGN native per-OS: env ZSIGN_PATH overrides; Linux/macOS -> zsign, Windows -> zsign.exe
 _ZSIGN_NAME = "zsign.exe" if os.name == "nt" else "zsign"
 ZSIGN = Path(os.environ.get("ZSIGN_PATH", str(ROOT / "tools" / "zsign" / _ZSIGN_NAME)))
+def resolve_zsign() -> Path | None:
+    if ZSIGN.exists():
+        return ZSIGN
+    found = shutil.which("zsign")
+    return Path(found) if found else None
+
 STATIC_IDX = ROOT / "static" / "index.html"
 CONFIG_PATH = DATA / "config.json"
 MASTER_KEY_PATH = DATA / "master.key"
-MAX_BODY = 600 * 1024 * 1024  # 600 MB upload cap
+MAX_BODY = int(os.environ.get("MAX_BODY_MB", "400")) * 1024 * 1024  # default 400 MB upload cap (safe for Render Free)
+MAX_CONCURRENT_SIGNS = max(1, int(os.environ.get("MAX_CONCURRENT_SIGNS", "2")))
+MAX_JOBS_KEPT = 100
+SIGN_SEM = threading.Semaphore(MAX_CONCURRENT_SIGNS)
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
 
 # ---------------------------------------------------------------- crypto/store
 _fernet = None
@@ -66,10 +85,24 @@ def dec_pw(token: str) -> str:
     return fernet().decrypt(token.encode()).decode()
 
 def load_config() -> dict:
-    cfg = {"base_url": "", "admin_token": ""}
+    cfg = {
+        "base_url": "",
+        "admin_token": "",
+        "discord_url": os.environ.get("DISCORD_URL", "https://discord.com/users/1507631783938752622"),
+        "telegram_url": os.environ.get("TELEGRAM_URL", "https://t.me/domodd"),
+    }
     if CONFIG_PATH.exists():
         try: cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
         except Exception: pass
+    # env variables take precedence over config.json (best for Render/Docker)
+    if os.environ.get("BASE_URL"):
+        cfg["base_url"] = os.environ["BASE_URL"].strip().rstrip("/")
+    if os.environ.get("ADMIN_TOKEN"):
+        cfg["admin_token"] = os.environ["ADMIN_TOKEN"].strip()
+    if os.environ.get("DISCORD_URL"):
+        cfg["discord_url"] = os.environ["DISCORD_URL"].strip()
+    if os.environ.get("TELEGRAM_URL"):
+        cfg["telegram_url"] = os.environ["TELEGRAM_URL"].strip()
     return cfg
 
 def save_config(cfg: dict):
@@ -191,7 +224,7 @@ def parse_ipa(path: Path) -> dict:
             "archs": archs,
             "has_embedded_provision": (root + "embedded.mobileprovision") in names,
             "file_size": path.stat().st_size,
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "sha256": sha256_file(path),
             "uploaded_at": now_iso(),
             "_icon_name": icon_name,
         }
@@ -360,7 +393,7 @@ def _issuer_der(url: str) -> bytes:
     import urllib.request
     cache = WORK_DIR / "issuers"
     cache.mkdir(parents=True, exist_ok=True)
-    p = cache / (url.rstrip("/").rsplit("/", 1)[-1] or "issuer.der")
+    p = cache / (hashlib.sha256(url.encode("utf-8")).hexdigest()[:24] + ".der")
     if p.exists():
         return p.read_bytes()
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "ipa-signer"}), timeout=20) as r:
@@ -443,6 +476,10 @@ def set_job(jid, **kw):
     with JOBS_LOCK:
         J = JOBS.setdefault(jid, {"id": jid, "status": "running", "progress": 0, "log": [], "started_at": now_iso()})
         J.update(kw)
+        if len(JOBS) > MAX_JOBS_KEPT:
+            done_ids = [k for k, v in JOBS.items() if v.get("status") != "running"]
+            for old_id in done_ids[:len(JOBS) - MAX_JOBS_KEPT]:
+                JOBS.pop(old_id, None)
 
 def job_percent(line: str, cur: int) -> int:
     l = line.lower()
@@ -467,12 +504,19 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
                  cleanup: bool = False, ephemeral_cert: bool = False):
     import plistlib
     work = WORK_DIR / jid
+    acquired = False
     try:
+        set_job(jid, status="running", progress=3, log=["Đang chờ hàng đợi ký…"])
+        SIGN_SEM.acquire()
+        acquired = True
         app_meta = read_meta(APPS_DIR, app_id)
         cert_meta = read_meta(CERTS_DIR, cert_id)
         if not app_meta: raise ValueError("Không tìm thấy IPA.")
         if not cert_meta: raise ValueError("Không tìm thấy chứng chỉ.")
-        if not ZSIGN.exists(): raise ValueError("Thiếu tools\\zsign\\zsign.exe — chạy install.ps1 để tải zsign.")
+        zsign_bin = resolve_zsign()
+        if not zsign_bin:
+            hint = "chạy install.ps1 để tải zsign." if os.name == "nt" else "kiểm tra ZSIGN_PATH hoặc cài zsign native."
+            raise ValueError(f"Thiếu binary zsign ({ZSIGN}) — {hint}")
         fixed = cert_meta.get("profile", {}).get("fixed_bundle_id")
         if fixed and bundle_id != fixed:
             raise ValueError(f"Profile này cố định Bundle ID = {fixed}. Không ký với Bundle ID khác được.")
@@ -486,7 +530,7 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         ent_path.write_bytes(plistlib.dumps(build_entitlements(cert_meta, bundle_id), fmt=plistlib.FMT_XML))
         out_ipa = work / "signed.ipa"
         zt = work / "zsign_tmp"; zt.mkdir(exist_ok=True)
-        cmd = [str(ZSIGN), "-k", str(cert_dir / "cert.p12"), "-m", str(cert_dir / "cert.mobileprovision"),
+        cmd = [str(zsign_bin), "-k", str(cert_dir / "cert.p12"), "-m", str(cert_dir / "cert.mobileprovision"),
                "-p", password, "-b", bundle_id, "-e", str(ent_path), "-t", str(zt),
                "-o", str(out_ipa), str(app_dir / "app.ipa")]
         if app_name and app_name.strip():
@@ -532,26 +576,25 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
             "cert_cn": cert_meta.get("cert", {}).get("cn", ""),
             "profile_name": cert_meta.get("profile", {}).get("profile_name", ""),
             "file_size": out_ipa.stat().st_size,
-            "sha256": hashlib.sha256(out_ipa.read_bytes()).hexdigest(),
+            "sha256": sha256_file(out_ipa),
             "signed_at": now_iso(),
             "source_bundle_id": app_meta.get("bundle_id", ""),
         }
         store_meta(SIGNED_DIR, sid, rec)
-        # không lưu lịch sử: mỗi lần ký xong chỉ giữ bản mới nhất
-        for old in SIGNED_DIR.iterdir():
-            if old.name != sid and old.is_dir():
-                shutil.rmtree(old, ignore_errors=True)
-        # dọn ngay IPA nguồn / cert tạm nếu client yêu cầu
-        if cleanup:
-            shutil.rmtree(APPS_DIR / app_id, ignore_errors=True)
-        if ephemeral_cert:
-            shutil.rmtree(CERTS_DIR / cert_id, ignore_errors=True)
+        # không xoá chéo bản đã ký của người khác; _purge_loop() sẽ tự dọn theo SIGNED_TTL
         set_job(jid, status="done", progress=100, signed_id=sid, result=rec,
                 log=(JOBS.get(jid, {}).get("log", []) + ["Ký xong. Sẵn sàng cài đặt."]))
     except Exception as e:
         set_job(jid, status="error", progress=JOBS.get(jid, {}).get("progress", 0),
                 error=str(e), log=(JOBS.get(jid, {}).get("log", []) + [f"LỖI: {e}"]))
     finally:
+        if acquired:
+            SIGN_SEM.release()
+        # luôn dọn IPA nguồn / cert tạm kể cả khi ký thất bại
+        if cleanup and valid_id(app_id):
+            shutil.rmtree(APPS_DIR / app_id, ignore_errors=True)
+        if ephemeral_cert and valid_id(cert_id):
+            shutil.rmtree(CERTS_DIR / cert_id, ignore_errors=True)
         shutil.rmtree(work, ignore_errors=True)
 
 def manifest_for(rec: dict, base: str) -> bytes:
@@ -572,9 +615,9 @@ def manifest_for(rec: dict, base: str) -> bytes:
 
 # ---------------------------------------------------------------- multipart
 def parse_multipart(body: bytes, content_type: str):
-    m = re.search(r"boundary=(.+)$", content_type or "")
+    m = re.search(r'boundary=(?:"([^"]+)"|([^;\s]+))', content_type or "")
     if not m: raise ValueError("Thiếu multipart boundary.")
-    boundary = m.group(1).strip().strip('"').encode()
+    boundary = (m.group(1) or m.group(2)).strip().encode()
     delim = b"--" + boundary
     parts = {}
     files = {}
@@ -690,10 +733,20 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def read_body(self) -> bytes:
-        n = int(self.headers.get("Content-Length") or 0)
+        raw_len = self.headers.get("Content-Length") or "0"
+        try:
+            n = int(raw_len)
+        except ValueError:
+            raise ValueError("Content-Length không hợp lệ.")
+        if n < 0:
+            raise ValueError("Content-Length không hợp lệ.")
         if n > MAX_BODY:
-            raise ValueError("File quá lớn (giới hạn 600 MB).")
+            raise ValueError(f"File quá lớn (giới hạn {MAX_BODY // (1024 * 1024)} MB).")
         return self.rfile.read(n) if n else b""
+
+    def is_local_client(self) -> bool:
+        ip = self.client_address[0] if self.client_address else ""
+        return ip in ("127.0.0.1", "::1") and not self.headers.get("X-Forwarded-For")
 
     def base_url(self) -> str:
         cfg = load_config()
@@ -709,9 +762,9 @@ class Handler(BaseHTTPRequestHandler):
         return hmac.compare_digest(got, token)
 
     def require_auth(self, allow_first_token_set=False):
-        """True nếu được phép mutating. Nếu chưa có token và allow_first_token_set -> cho phép (chỉ localhost tin)."""
+        """True nếu được phép mutating. Chặn người lạ đặt token đầu tiên từ internet."""
         if self.authed(): return True
-        if allow_first_token_set and not load_config().get("admin_token"):
+        if allow_first_token_set and not load_config().get("admin_token") and self.is_local_client():
             return True
         self.send_json(401, {"error": "Cần admin token (nhập ở mục Cài đặt).", "needToken": True})
         return False
@@ -738,8 +791,10 @@ class Handler(BaseHTTPRequestHandler):
                 if STATIC_IDX.exists():
                     return self.send_bytes(200, STATIC_IDX.read_bytes(), "text/html; charset=utf-8")
                 return self.send_bytes(200, b"<h1>IPA Signer</h1>", "text/html")
-            # nguồn gốc bản build (zip)
+            # nguồn gốc bản build (zip) — chỉ bật khi ENABLE_SOURCE_ZIP=1
             if method == "GET" and path == "/source.zip":
+                if os.environ.get("ENABLE_SOURCE_ZIP") != "1":
+                    return self.send_json(404, {"error": "Không có đường dẫn này."})
                 fpath = ROOT / "DoDo-ipa-source.zip"
                 if fpath.exists():
                     return self.send_file(fpath, "application/zip")
@@ -752,16 +807,18 @@ class Handler(BaseHTTPRequestHandler):
                 base = self.base_url()
                 manifest = f"{base}/files/{rec['id']}/manifest.plist"
                 itms = "itms-services://?action=download-manifest&url=" + quote(manifest, safe="")
-                title = (rec.get("title") or "App").replace("<", "&lt;")
+                title = html_mod.escape(rec.get("title") or "App")
+                bid = html_mod.escape(rec.get("bundle_id") or "")
+                ver = html_mod.escape(rec.get("version") or "")
                 html = f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cài đặt {title}</title><style>
-body{{margin:0;font-family:-apple-system,system-ui;background:#0b0b0f;color:#eee;display:flex;min-height:100vh;align-items:center;justify-content:center}}
-.card{{text-align:center;padding:24px;max-width:340px}} img{{width:96px;height:96px;border-radius:22px}}
-a.btn{{display:block;margin-top:18px;background:#0a84ff;color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:16px;border-radius:14px}}
-.small{{color:#9a9aa3;font-size:13px;margin-top:10px}}</style></head><body><div class="card">
+body{{margin:0;font-family:-apple-system,system-ui;background:#080808;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}}
+.card{{text-align:center;padding:28px 24px;max-width:360px;background:#141414;border:1px solid #303030;border-radius:16px}} img{{width:96px;height:96px;border-radius:22px;border:1px solid #303030}}
+a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:none;font-weight:700;font-size:17px;padding:14px;border-radius:12px}}
+.small{{color:#a3a3a3;font-size:13px;margin-top:10px;line-height:1.5}}</style></head><body><div class="card">
 <img src="/files/{rec['id']}/icon.png" alt=""><h2>{title}</h2>
-<div class="small">{rec.get('bundle_id','')}<br>Phiên bản {rec.get('version','')}</div>
+<div class="small">{bid}<br>Phiên bản {ver}</div>
 <a class="btn" href="{itms}">Cài đặt</a>
 <div class="small">Nếu không hiện hộp thoại cài: mở link này bằng Safari, và tin cậy chứng chỉ doanh nghiệp trong Cài đặt &gt; Cài đặt chung &gt; VPN &amp; Quản lý thiết bị.</div>
 </div></body></html>"""
@@ -796,9 +853,13 @@ a.btn{{display:block;margin-top:18px;background:#0a84ff;color:#fff;text-decorati
                 return self.send_bytes(200, BLANK_PNG, "image/png")
             # API GET
             if method == "GET" and path == "/api/health":
-                return self.send_json(200, {"ok": True, "zsign": ZSIGN.exists(),
+                cfg = load_config()
+                return self.send_json(200, {"ok": True, "zsign": resolve_zsign() is not None,
                                             "base_url": self.base_url(),
-                                            "auth_enabled": bool(load_config().get("admin_token"))})
+                                            "auth_enabled": bool(cfg.get("admin_token")),
+                                            "signed_ttl": SIGNED_TTL,
+                                            "discord_url": cfg.get("discord_url", "https://discord.com/users/1507631783938752622"),
+                                            "telegram_url": cfg.get("telegram_url", "https://t.me/domodd")})
             if method == "GET" and path == "/api/config":
                 cfg = load_config()
                 return self.send_json(200, {"base_url": cfg.get("base_url", ""),
@@ -833,7 +894,7 @@ a.btn{{display:block;margin-top:18px;background:#0a84ff;color:#fff;text-decorati
                 if not f: return self.send_json(400, {"error": "Thiếu file IPA (field 'file')."})
                 fname, data = f
                 if not fname.lower().endswith((".ipa", ".zip")):
-                    return self.send_json(400, {"error": "Chỉ nhận file .ipa."})
+                    return self.send_json(400, {"error": "Chỉ nhận file .ipa hoặc .zip."})
                 try:
                     meta = import_app_bytes(data, fname)
                 except ValueError as e:
@@ -895,10 +956,11 @@ a.btn{{display:block;margin-top:18px;background:#0a84ff;color:#fff;text-decorati
                 if not self.require_auth(): return
                 sid = m.group(1)
                 ipa = SIGNED_DIR / sid / "app.ipa"
-                if not ipa.exists() or not ZSIGN.exists():
-                    return self.send_json(400, {"error": "Thiếu file IPA đã ký hoặc zsign.exe."})
+                zsign_bin = resolve_zsign()
+                if not ipa.exists() or not zsign_bin:
+                    return self.send_json(400, {"error": "Thiếu file IPA đã ký hoặc binary zsign."})
                 try:
-                    r = subprocess.run([str(ZSIGN), "-C", str(ipa)], capture_output=True,
+                    r = subprocess.run([str(zsign_bin), "-C", str(ipa)], capture_output=True,
                                        text=True, errors="replace", timeout=90)
                 except Exception as e:
                     return self.send_json(500, {"error": f"Kiểm tra thất bại: {e}"})
