@@ -58,9 +58,53 @@ def purge_signed():
                 pass
 
 
+CERT_PURGE_EVERY = 6 * 3600  # dọn cert hết hạn/trùng mỗi 6 giờ (và 1 lần lúc khởi động)
+
+def _cert_expiry(meta: dict):
+    """Hạn sớm nhất giữa profile.expiration và cert.not_after; None nếu không đọc được."""
+    stamps = []
+    for raw in (meta.get("profile", {}).get("expiration"), meta.get("cert", {}).get("not_after")):
+        try:
+            dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            if dt.tzinfo is None: dt = dt.replace(tzinfo=timezone.utc)
+            stamps.append(dt)
+        except Exception: pass
+    return min(stamps) if stamps else None
+
+def purge_expired_and_dup_certs():
+    """Xoá cert đã hết hạn và cert trùng hệt (cùng cn + application_identifier + hạn profile), giữ bản mới nhất."""
+    if not CERTS_DIR.exists(): return 0, 0
+    now = datetime.now(timezone.utc)
+    expired = dups = 0
+    groups: dict = {}
+    for meta in list_meta(CERTS_DIR):
+        _id = meta.get("id") or ""
+        if not valid_id(_id): continue
+        exp = _cert_expiry(meta)
+        if exp and exp < now:
+            if delete_entity(CERTS_DIR, _id): expired += 1
+            continue
+        key = (meta.get("cert", {}).get("cn") or "",
+               meta.get("profile", {}).get("application_identifier") or "",
+               meta.get("profile", {}).get("expiration") or "")
+        groups.setdefault(key, []).append(meta)
+    for group in groups.values():
+        if len(group) < 2: continue
+        group.sort(key=lambda m: (m.get("uploaded_at") or "", m.get("id") or ""), reverse=True)
+        for old in group[1:]:
+            if delete_entity(CERTS_DIR, old.get("id") or ""): dups += 1
+    if expired or dups:
+        log.info("cert purge: xoá %d cert hết hạn, %d cert trùng", expired, dups)
+    return expired, dups
+
 def _purge_loop():
+    last_cert_purge = 0.0
     while True:
         purge_signed()
+        if time.time() - last_cert_purge >= CERT_PURGE_EVERY:
+            try: purge_expired_and_dup_certs()
+            except Exception: log.exception("cert purge lỗi")
+            last_cert_purge = time.time()
         time.sleep(max(5, min(60, SIGNED_TTL)))
 INPUT_DIR = ROOT / "input"
 # ZSIGN native per-OS: env ZSIGN_PATH overrides; Linux/macOS -> zsign, Windows -> zsign.exe
@@ -677,7 +721,7 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
             raise ValueError(f"Thiếu binary zsign ({ZSIGN}) — {hint}")
         fixed = cert_meta.get("profile", {}).get("fixed_bundle_id")
         if fixed and bundle_id != fixed:
-            raise ValueError(f"Profile này cố định Bundle ID = {fixed}. Không ký với Bundle ID khác được.")
+            log.warning("sign %s: bundle %s khác AppID gốc %s của profile", jid, bundle_id, fixed)
         if not bundle_id:
             bundle_id = fixed or app_meta.get("bundle_id", "")
         password = dec_pw(cert_meta["password_enc"])
@@ -761,6 +805,7 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
             "version": signed_meta_src.get("version", ""),
             "build": signed_meta_src.get("build", ""),
             "source_app_id": app_id, "cert_id": cert_id,
+            "owner": app_meta.get("owner", ""),
             "cert_cn": cert_meta.get("cert", {}).get("cn", ""),
             "profile_name": cert_meta.get("profile", {}).get("profile_name", ""),
             "file_size": out_ipa.stat().st_size,
@@ -961,6 +1006,29 @@ class Handler(BaseHTTPRequestHandler):
         got = self.headers.get("X-Admin-Token") or ""
         return hmac.compare_digest(got, token)
 
+    def sid(self) -> str:
+        """ID ẩn danh theo trình duyệt (cookie HttpOnly) để cô lập IPA giữa các phiên."""
+        if not hasattr(self, "_sid"):
+            m = re.search(r"(?:^|;\s*)sid=([0-9a-f]{32})", self.headers.get("Cookie") or "")
+            self._sid = m.group(1) if m else uuid.uuid4().hex
+            if not m:
+                self._new_sid = self._sid
+        return self._sid
+
+    def end_headers(self):
+        sid = getattr(self, "_new_sid", None)
+        if sid:
+            self.send_header("Set-Cookie", f"sid={sid}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax")
+            self._new_sid = None
+        super().end_headers()
+
+    def app_allowed(self, meta) -> bool:
+        """IPA chỉ thuộc về phiên đã upload; localhost và admin token hợp lệ xem được tất cả."""
+        if not meta: return False
+        if self.is_local_client(): return True
+        if load_config().get("admin_token") and self.authed(): return True
+        return meta.get("owner") == self.sid()
+
     def require_auth(self, allow_first_token_set=False):
         """True nếu được phép mutating. Chặn người lạ đặt token đầu tiên từ internet."""
         if self.authed(): return True
@@ -1093,11 +1161,13 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 return self.send_json(200, {"base_url": cfg.get("base_url", ""),
                                             "auth_enabled": bool(cfg.get("admin_token"))})
             if method == "GET" and path == "/api/apps":
-                return self.send_json(200, {"apps": list_meta(APPS_DIR)})
+                apps = [{k: v for k, v in a.items() if k != "owner"} for a in list_meta(APPS_DIR) if self.app_allowed(a)]
+                return self.send_json(200, {"apps": apps})
             if method == "GET" and path == "/api/certs":
                 return self.send_json(200, {"certs": [public_cert(c) for c in list_meta(CERTS_DIR)]})
             if method == "GET" and path == "/api/signed":
-                return self.send_json(200, {"signed": list_meta(SIGNED_DIR)})
+                return self.send_json(200, {"signed": [
+                    {k: v for k, v in s.items() if k != "owner"} for s in list_meta(SIGNED_DIR) if self.app_allowed(s)]})
             m = re.match(r"^/api/jobs/([0-9a-f]{32})$", path)
             if method == "GET" and m:
                 jid = m.group(1)
@@ -1131,7 +1201,9 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                     meta = import_app_bytes(data, fname)
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
-                return self.send_json(200, {"ok": True, "app": meta})
+                meta["owner"] = self.sid()
+                store_meta(APPS_DIR, meta["id"], meta)
+                return self.send_json(200, {"ok": True, "app": {k: v for k, v in meta.items() if k != "owner"}})
             # upload icon app tuỳ chỉnh (tạm trong WORK_DIR, dùng 1 lần khi ký)
             if method == "POST" and path == "/api/icons/upload":
                 if not self.require_auth(): return
@@ -1276,12 +1348,13 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                         return self.send_json(400, {"error": "Tweak không tồn tại hoặc đã hết hạn, tải lại tweak."})
                 if not (valid_id(app_id) and valid_id(cert_id)):
                     return self.send_json(400, {"error": "Chọn IPA và chứng chỉ."})
+                app_meta = read_meta(APPS_DIR, app_id)
+                if not self.app_allowed(app_meta):
+                    return self.send_json(403, {"error": "IPA không thuộc phiên này."})
                 cert_meta = read_meta(CERTS_DIR, cert_id)
                 if not cert_meta: return self.send_json(400, {"error": "Chứng chỉ không tồn tại."})
                 fixed = cert_meta.get("profile", {}).get("fixed_bundle_id")
-                if fixed and bundle_id and bundle_id != fixed:
-                    return self.send_json(400, {"error": f"Profile cố định Bundle ID {fixed}."})
-                if not bundle_id: bundle_id = fixed or (read_meta(APPS_DIR, app_id) or {}).get("bundle_id", "")
+                if not bundle_id: bundle_id = fixed or app_meta.get("bundle_id", "")
                 jid = uuid.uuid4().hex
                 set_job(jid, status="running", progress=2, log=["Bắt đầu ký…"])
                 with JOBS_LOCK:
@@ -1301,6 +1374,8 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                     if not self.require_auth(): return
                     kind_map = {"apps": APPS_DIR, "certs": CERTS_DIR, "signed": SIGNED_DIR}
                     kind_dir = kind_map[m.group(1)]
+                    if m.group(1) != "certs" and not self.app_allowed(read_meta(kind_dir, m.group(2))):
+                        return self.send_json(403, {"error": "Không thuộc phiên này."})
                     if delete_entity(kind_dir, m.group(2)):
                         return self.send_json(200, {"ok": True})
                     return self.send_json(404, {"error": "Không tìm thấy."})
