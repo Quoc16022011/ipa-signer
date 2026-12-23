@@ -6,7 +6,7 @@
 - No passwords hardcoded. State lives in ./data (git-ignored).
 Run:  python server.py --host 127.0.0.1 --port 8787
 """
-import argparse, hashlib, hmac, html as html_mod, json, os, re, shutil, ssl, struct, subprocess, sys, threading, time, uuid, zipfile
+import argparse, hashlib, hmac, html as html_mod, json, logging, logging.handlers, os, re, shutil, ssl, struct, subprocess, sys, threading, time, uuid, zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,6 +17,26 @@ DATA = ROOT / "data"
 APPS_DIR, CERTS_DIR, SIGNED_DIR, WORK_DIR = DATA / "apps", DATA / "certs", DATA / "signed", DATA / "work"
 # bản đã ký chỉ sống tạm để cài: tự xoá sau TTL (mặc định 15 phút, đổi bằng biến môi trường SIGNED_TTL)
 SIGNED_TTL = int(os.environ.get("SIGNED_TTL", "900"))
+
+# log xoay vòng nhỏ gọn: mặc định 512 KB × 3 bản cũ (~2 MB) — đủ để xem khi user báo lỗi
+LOG_DIR = ROOT / "logs"
+log = logging.getLogger("ipa-signer")
+
+def setup_logging():
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S")
+    fh = logging.handlers.RotatingFileHandler(
+        LOG_DIR / "server.log",
+        maxBytes=int(os.environ.get("LOG_MAX_KB", "512")) * 1024,
+        backupCount=int(os.environ.get("LOG_BACKUPS", "3")),
+        encoding="utf-8")
+    fh.setFormatter(fmt)
+    sh = logging.StreamHandler()
+    sh.setFormatter(fmt)
+    log.setLevel(os.environ.get("LOG_LEVEL", "INFO"))
+    log.addHandler(fh)
+    log.addHandler(sh)
+    log.propagate = False
 
 
 def purge_signed():
@@ -507,6 +527,7 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
     acquired = False
     try:
         set_job(jid, status="running", progress=3, log=["Đang chờ hàng đợi ký…"])
+        log.info("sign %s bắt đầu app=%s cert=%s bundle=%s", jid, app_id, cert_id, bundle_id)
         SIGN_SEM.acquire()
         acquired = True
         app_meta = read_meta(APPS_DIR, app_id)
@@ -584,7 +605,9 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         # không xoá chéo bản đã ký của người khác; _purge_loop() sẽ tự dọn theo SIGNED_TTL
         set_job(jid, status="done", progress=100, signed_id=sid, result=rec,
                 log=(JOBS.get(jid, {}).get("log", []) + ["Ký xong. Sẵn sàng cài đặt."]))
+        log.info("sign %s xong -> %s", jid, sid)
     except Exception as e:
+        log.exception("sign %s thất bại app=%s cert=%s", jid, app_id, cert_id)
         set_job(jid, status="error", progress=JOBS.get(jid, {}).get("progress", 0),
                 error=str(e), log=(JOBS.get(jid, {}).get("log", []) + [f"LỖI: {e}"]))
     finally:
@@ -866,6 +889,13 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 if fpath.exists(): return self.send_bytes(200, fpath.read_bytes(), "image/png")
                 return self.send_bytes(200, BLANK_PNG, "image/png")
             # API GET
+            if method == "GET" and path == "/api/logs":
+                if not self.authed():
+                    return self.send_json(401, {"error": "Cần admin token.", "needToken": True})
+                fpath = LOG_DIR / "server.log"
+                if not fpath.exists():
+                    return self.send_bytes(200, b"(chua co log)", "text/plain; charset=utf-8")
+                return self.send_bytes(200, fpath.read_bytes()[-65536:], "text/plain; charset=utf-8")
             if method == "GET" and path == "/api/health":
                 cfg = load_config()
                 return self.send_json(200, {"ok": True, "zsign": resolve_zsign() is not None,
@@ -1029,6 +1059,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
         except ValueError as e:
             return self.send_json(400, {"error": str(e)})
         except Exception as e:
+            log.exception("HTTP 500 %s %s", getattr(self, "command", "?"), getattr(self, "path", "?"))
             return self.send_json(500, {"error": f"Lỗi máy chủ: {e}"})
 
 BLANK_PNG = bytes.fromhex(
@@ -1042,6 +1073,7 @@ def main():
     ap.add_argument("--https-cert", default="")
     ap.add_argument("--https-key", default="")
     args = ap.parse_args()
+    setup_logging()
     for d in (APPS_DIR, CERTS_DIR, SIGNED_DIR, WORK_DIR):
         d.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=_purge_loop, daemon=True).start()
@@ -1059,6 +1091,7 @@ def main():
     else:
         scheme = "http"
     print(f"IPA Signer: {scheme}://{args.host}:{args.port}  (zsign={'OK' if zsign_ok else 'THIẾU - cài zsign native'})")
+    log.info("IPA Signer khởi động %s://%s:%s zsign=%s signed_ttl=%ss", scheme, args.host, args.port, "OK" if zsign_ok else "missing", SIGNED_TTL)
     print("HTTPS công khai: dùng Cloudflare Tunnel / Render TLS trỏ về container (xem README). Ctrl+C để dừng.")
     try:
         httpd.serve_forever()
