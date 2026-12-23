@@ -28,9 +28,12 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .logo{width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:18px;letter-spacing:-.5px;flex:none}
 .brandname{font-size:21px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
 .brandname span{color:var(--mut);font-weight:500}
-.sub{color:var(--mut);font-size:12.5px;margin:0 0 24px}
-.sub a{border-bottom:1px solid var(--line);transition:border-color .18s var(--ease)}
-.sub a:hover{border-color:var(--txt)}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 24px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;line-height:1.5}
+.sub .tagline{margin-right:2px}
+.sub .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--mut);font-size:12px;font-weight:600;line-height:1.6;white-space:nowrap;transition:color .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
+.sub .chip:hover{color:var(--txt);border-color:#4a4a4a;background:rgba(255,255,255,.07)}
+.sub .chip svg{width:13px;height:13px;flex:none;opacity:.8;transition:opacity .18s var(--ease)}
+.sub .chip:hover svg{opacity:1}
 
 /* card + section */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;transition:border-color .18s var(--ease)}
@@ -165,7 +168,7 @@ body{background:var(--bg);font-size:15px;line-height:1.55;padding-top:40px}
 header.top{padding:0 0 18px;margin:0 0 12px;border-bottom:1px solid var(--line);gap:16px}
 .logo{width:46px;height:46px;border-radius:14px;background:#fff;color:#111;font-size:25px;border:0;letter-spacing:-2px}
 .brand{gap:12px}.brandname{font-size:27px;letter-spacing:-1.2px;line-height:1.1}.brandname span{font-weight:400}
-.sub{margin:0 0 28px;font-size:13px;line-height:1.8}
+.sub{margin:0 0 28px;font-size:13px;gap:8px}.sub .chip{font-size:12.5px;padding:4px 12px 4px 9px}.sub .chip svg{width:14px;height:14px}
 .card{padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line);margin-bottom:14px}
 .sec-title{font-size:17px;letter-spacing:-.3px;margin-bottom:16px;gap:10px}.sec-title .num{width:27px;height:27px;border-radius:9px;background:#252525;color:#ddd;font-size:12px}
 .drop{border:1px dashed #555;border-radius:16px;padding:30px 16px;background:#101010}.drop .ic-arrow{width:40px;height:40px;border-radius:12px;background:#242424;display:grid;place-items:center;margin:0 auto 12px;color:#fff;font-size:23px}.drop b{font-size:15px}.drop .hint{display:inline-block;margin-top:4px;color:var(--mut)}
@@ -195,7 +198,11 @@ details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b
       <a class="btn ghost dns" href="/dns.mobileconfig">Tải DNS</a>
     </div>
   </header>
-  <div class="sub">Ký IPA bằng chứng chỉ doanh nghiệp free · Discord <a id="discordLink" href="https://discord.com/users/1507631783938752622" target="_blank" rel="noopener">@tmquoc11</a> · Tele <a id="telegramLink" href="https://t.me/domodd" target="_blank" rel="noopener">@domodd</a></div>
+  <div class="sub">
+    <span class="tagline">Ký IPA bằng chứng chỉ doanh nghiệp free</span>
+    <a class="chip" id="discordLink" href="https://discord.com/users/1507631783938752622" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.6a14.4 14.4 0 0 1 4.2 1.5 13.6 13.6 0 0 0-11.9 0A14.4 14.4 0 0 1 8.9 3.6L8.6 3a19.8 19.8 0 0 0-5 1.4C.6 9.2-.2 13.9.2 18.5a20 20 0 0 0 6 3l.8-1.4a12.6 12.6 0 0 1-2-1l.5-.4a14.3 14.3 0 0 0 12.3 0l.5.4a12.6 12.6 0 0 1-2 1l.8 1.4a20 20 0 0 0 6-3c.5-5.3-.8-9.9-3.8-14.1zM8.3 15.7c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>@tmquoc11</a>
+    <a class="chip" id="telegramLink" href="https://t.me/domodd" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.4 2.7 10.8c-1.1.4-1.1 1.1-.2 1.4l4.9 1.5 1.9 5.7c.2.6.7.7 1.2.3l2.6-1.9 4.5 3.3c.8.4 1.4.2 1.6-.8l2.9-13.6c.3-1.2-.2-1.7-1.2-1.3zM8.6 13.2l9.4-5.9c.4-.3.8-.1.5.2l-7.8 7-.3 3.2-1.8-4.5z"/></svg>@domodd</a>
+  </div>
 
   <!-- MODAL HƯỚNG DẪN DNS -->
   <div class="modal-bg hide" id="dnsModal" role="dialog" aria-modal="true" aria-labelledby="dnsModalTitle">
@@ -205,27 +212,26 @@ details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b
         <button class="modal-close" id="dnsModalClose" type="button" aria-label="Đóng">×</button>
       </div>
       <ol class="guide-steps">
-        <li>Mở web bằng <b>Safari</b> trên iPhone/iPad rồi bấm <b>Tải DNS</b> → chọn <b>Cho phép</b>.</li>
-        <li>Vào <b>Cài đặt → Đã tải về hồ sơ → Cài đặt</b> (nhập mật khẩu máy nếu có).</li>
-        <li>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b> và đảm bảo cấu hình đã được bật.</li>
-        <li>Sau đó quay lại ký/cài IPA như bình thường; với cert doanh nghiệp free, vào <b>VPN &amp; Quản lý thiết bị → Tin cậy</b> chứng chỉ trước khi mở app.</li>
-        <li>Trên các bản iOS mới, sau khi cài IPA có cert doanh nghiệp và tin cậy chứng chỉ, máy có thể yêu cầu <b>khởi động lại</b> — cứ làm theo hướng dẫn trên màn hình.</li>
+        <li>Mở bằng <b>Safari</b>, bấm <b>Tải DNS</b> → <b>Cho phép</b>.</li>
+        <li>Vào <b>Cài đặt → Đã tải về hồ sơ → Cài đặt</b>.</li>
+        <li>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, kiểm tra <b>đã chọn đúng tên hồ sơ DNS</b> vừa tải.</li>
+        <li>Quay lại ký/cài IPA, vào <b>VPN &amp; Quản lý thiết bị → Tin cậy</b> cert. Nếu iOS mới yêu cầu <b>khởi động lại</b> sau khi tin cậy thì làm theo.</li>
       </ol>
       <div class="warn-box">
         <div class="wt">⚠️ CẢNH BÁO QUAN TRỌNG</div>
-        <div>Không bật <b>VPN</b> và không <b>tắt nguồn</b> thiết bị khi đang dùng DNS — có thể gây lỗi DNS khiến kết nối mạng hoặc dịch vụ liên quan bị gián đoạn.</div>
+        <div>Không bật <b>VPN</b> và không <b>TẮT NGUỒN</b> khi đang dùng DNS — có thể gây lỗi mạng/DNS.</div>
         <ul>
-          <li>Duy trì kết nối mạng ổn định.</li>
-          <li>Tránh tự ý thay đổi cài đặt mạng hoặc máy chủ DNS.</li>
-          <li>Không dùng ứng dụng VPN / ẩn IP trong lúc sử dụng.</li>
+          <li>Giữ mạng ổn định.</li>
+          <li>Không tự đổi DNS.</li>
+          <li>Không dùng VPN/ẩn IP.</li>
         </ul>
       </div>
       <div class="tip-box">
-        <div class="wt">🔧 Cài IPA bị lỗi do cert bị thu hồi?</div>
-        <div>Nếu lúc cài/mở app iOS báo <b class="err-msg">"Không thể cài đặt ứng dụng"</b> (<span class="err-msg">Unable to Install / Download App</span>) hay <b class="err-msg">"Không thể xác minh tính toàn vẹn"</b> (<span class="err-msg">Integrity could not be verified</span>) thì thường là cert doanh nghiệp đã bị Apple thu hồi (revoked). Thử:</div>
+        <div class="wt">🔧 Cài IPA bị lỗi?</div>
+        <div>iOS báo <b class="err-msg">"Không thể cài đặt ứng dụng"</b> hay <b class="err-msg">"Không thể xác minh tính toàn vẹn"</b>: có thể do DNS chưa đúng/chưa bật, hoặc trước đó máy đã cài IPA bằng cert này và bị Apple thu hồi hẳn trên máy nên không cài lại được bằng cert cũ. Thử:</div>
         <ol>
-          <li>Chọn một cert revoked khác trong danh sách rồi ký và cài lại IPA.</li>
-          <li>Kiểm tra DNS đã cài và bật chưa: <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, đồng thời tắt VPN/proxy nếu đang bật.</li>
+          <li>Kiểm tra lại DNS đã chọn đúng tên và đang bật (tắt VPN/proxy).</li>
+          <li>Nếu lỡ khởi động lại máy hoặc bật VPN, hãy ký và <b>cài lại IPA bằng một cert khác</b> với cert đã cài trước đó.</li>
         </ol>
       </div>
       <div class="actions" style="margin-top:14px">
