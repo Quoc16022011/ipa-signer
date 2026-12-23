@@ -96,6 +96,9 @@ label{font-size:12px;color:var(--mut);display:block;margin-top:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){.grid2{grid-template-columns:1fr}}
 .hint{font-size:12px;color:var(--dim);margin-top:6px}
+.icon-preview{display:flex;align-items:center;gap:10px;margin-top:8px}
+.icon-preview img.ic{width:48px;height:48px;flex:none}
+.icon-preview .btn{flex:none}
 
 /* drop zone */
 .drop{border:1px dashed #3a3a3a;border-radius:var(--r-sm);padding:28px 14px;text-align:center;color:var(--mut);cursor:pointer;background:transparent;transition:border-color .18s var(--ease),background .18s var(--ease),color .18s var(--ease)}
@@ -191,10 +194,49 @@ details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b
 /* Preserve semantic warning and destructive-action colors. */
 .btn.danger{color:#f87171;border-color:#542626;background:#241414}
 .btn.danger:hover{color:#fecaca;border-color:#ef4444;background:#351919}
+
+/* In-app browser banner */
+.app-banner{display:flex;align-items:flex-start;gap:10px;border:1px solid #4d3a19;background:#17130c;border-left:3px solid #fbbf24;border-radius:var(--r-sm);padding:10px 12px;font-size:12.5px;line-height:1.55;color:#e5e5e5;margin:0 0 16px}
+.app-banner b{color:#fbbf24}
+.app-banner button{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--mut);width:26px;height:26px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1;flex:none}
+.app-banner button:hover{border-color:#fff;color:#fff}
+
+/* Upload / optional inputs */
+.up-prog{margin-top:12px}
+label.check{display:flex;align-items:center;gap:9px;margin-top:14px;cursor:pointer;color:var(--mut);font-size:13px}
+input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;flex:none;accent-color:#fff;transform:scale(1.15)}
+
+/* Install result extras */
+.install-card .qr{display:block;width:180px;height:180px;max-width:100%;margin:14px auto 0;border-radius:12px;background:#fff;padding:8px}
+.install-card .qr-fallback{display:none;text-align:center;font-size:12px;color:var(--mut);margin-top:10px;word-break:break-all}
+.install-card .countdown{font-variant-numeric:tabular-nums}
+
+/* History + FAQ */
+.hist-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hist-item:last-child{border-bottom:0}
+.hist-item .grow b{display:block;color:var(--txt);font-size:13.5px}
+.hist-item .m{font-size:12px}
+.faq{margin:0;padding-left:18px;color:var(--mut);font-size:13px;line-height:1.7}
+.faq li{margin-bottom:8px}
+.faq b{color:var(--txt)}
+
+/* Queue note + Donate */
+.queue-note{margin-top:8px;font-size:12.5px;color:var(--mut);line-height:1.55}
+.queue-note .qn-sub{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+.queue-note a{color:var(--mut);text-decoration:underline;text-underline-offset:2px}
+.queue-note a:hover{color:var(--txt)}
+.donate-lead{color:var(--mut);font-size:13px;line-height:1.6;margin:0 0 14px}
+.donate-qr{display:block;width:100%;max-width:220px;margin:0 auto 14px;border-radius:16px;background:#fff;padding:10px;border:1px solid var(--line)}
+.donate-bank{text-align:center;font-size:13px;font-weight:600;letter-spacing:.3px;word-break:break-word}
+
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="app-banner hide" id="inAppBanner" role="alert">
+    <span><b>Trình duyệt trong app:</b> Bạn đang mở bằng trình duyệt trong app — link cài có thể không hoạt động. Hãy mở bằng Safari để cài đặt.</span>
+    <button type="button" id="inAppBannerClose" aria-label="Đóng">×</button>
+  </div>
   <header class="top">
     <div class="brand">
       <div class="logo">D</div>
@@ -257,9 +299,13 @@ details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b
     <div class="drop" id="appDrop">
       <span class="ic-arrow">↑</span>
       <b>Chạm để chọn file .ipa</b><br>
-      <span class="hint">hoặc kéo-thả file vào đây</span>
+      <span class="hint">hoặc kéo-thả file vào đây · Tối đa <span id="maxUploadHint">400</span> MB</span>
     </div>
     <input type="file" id="appFile" accept=".ipa" class="hide">
+    <div class="up-prog hide" id="appUpProg">
+      <div class="head" style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:7px"><b id="appUpState" style="color:var(--txt);font-weight:600">Đang tải lên</b><span id="appUpPct">0%</span></div>
+      <div class="bar"><i id="appUpBar"></i></div>
+    </div>
     <div class="hint" id="appUpInfo"></div>
   </div>
   <div id="appList"></div>
@@ -287,11 +333,31 @@ details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b
     </div>
 
     <div class="grid2">
-      <div><label>Bundle ID sau ký</label><input id="signBundle"></div>
+      <div><label>Bundle ID sau ký</label><input id="signBundle" autocomplete="off" spellcheck="false"></div>
       <div><label>Tên app mới (tuỳ chọn)</label><input id="signAppName" placeholder="Giữ nguyên nếu để trống"></div>
     </div>
-    <label>Phiên bản mới (tuỳ chọn)</label><input id="signVersion" placeholder="Giữ nguyên nếu để trống">
     <div class="hint" id="bundleHint"></div>
+    <label>Phiên bản mới (tuỳ chọn)</label><input id="signVersion" placeholder="Giữ nguyên nếu để trống">
+
+    <details class="acc" id="advOpts" style="margin-top:16px">
+      <summary>Tuỳ chọn nâng cao</summary>
+
+      <label for="signIcon">Đổi icon app</label>
+      <input type="file" id="signIcon" accept="image/png,image/jpeg,image/webp">
+      <div class="icon-preview hide" id="iconPreviewRow">
+        <img class="ic" id="iconPreview" alt="">
+        <span class="grow m" id="iconInfo"></span>
+        <button class="btn ghost" id="iconClear" type="button">Bỏ chọn</button>
+      </div>
+      <div class="hint" id="iconHint">PNG (JPEG/WebP nếu máy chủ có Pillow), tối đa 5 MB. Icon được thay vào app trước khi ký.</div>
+
+      <label for="signTweak">Chèn tweak (.dylib / .deb)</label>
+      <input type="file" id="signTweak" accept=".dylib,.deb">
+      <div class="hint" id="tweakHint">Tuỳ chọn, tối đa 100 MB. Tweak được nhúng vào app trước khi ký.</div>
+
+      <label class="check" for="optFileSharing"><input type="checkbox" id="optFileSharing"> Bật File Sharing (xem file app trong ứng dụng Tệp)</label>
+      <label class="check" for="optRemoveExt"><input type="checkbox" id="optRemoveExt"> Xoá Extensions / PlugIns (giảm lỗi cài trên một số cert free)</label>
+    </details>
 
     <div class="hint">IPA nguồn và cert tự nhập được tự xoá khỏi máy chủ ngay sau khi ký xong (kể cả khi lỗi). Link cài có hiệu lực tạm thời (~15 phút).</div>
 
@@ -300,16 +366,54 @@ details.acc>summary{font-size:16px}#certList .card{padding:14px;background:#1b1b
     <div class="prog">
       <div class="head"><b id="signState">Chưa ký</b><span id="signPct">0%</span></div>
       <div class="bar"><i id="signBar"></i></div>
+      <div class="queue-note hide" id="queueNote"><span id="queueMsg"></span> <span class="qn-sub">Máy chủ miễn phí nên hơi chậm — bạn có thể <a href="#donateCard">donate</a> để mình nâng cấp tốc độ &amp; ổn định hơn.</span></div>
     </div>
-    <pre class="log hide" id="signLog"></pre>
+    <details class="acc" id="logDetails" style="margin-top:14px">
+      <summary>Xem log kỹ thuật</summary>
+      <pre class="log" id="signLog"></pre>
+    </details>
   </div>
   <div id="signResult" class="hide"></div>
+
+  <!-- LOCAL HISTORY -->
+  <div class="card hide" id="historyCard" style="margin-top:16px">
+    <details class="acc">
+      <summary id="histSummary">Lịch sử ký gần đây</summary>
+      <div id="histList"></div>
+      <div class="actions" style="margin-top:10px"><button class="btn ghost" id="histClear" type="button">Xoá lịch sử</button></div>
+    </details>
+  </div>
 
   <!-- CERTS -->
   <div class="card" style="margin-top:16px">
     <details class="acc">
       <summary id="certSummary">Quản lý chứng chỉ</summary>
       <div id="certList"></div>
+    </details>
+  </div>
+
+  <!-- DONATE -->
+  <div class="card" style="margin-top:16px" id="donateCard">
+    <details class="acc" id="donateDetails">
+      <summary>Ủng hộ duy trì máy chủ</summary>
+      <p class="donate-lead">Web hoạt động miễn phí. Nếu thấy hữu ích, bạn có thể ủng hộ chút để mình duy trì và nâng cấp server.</p>
+      <img src="/donate-qr.jpg" alt="QR Donate Techcombank" class="donate-qr">
+      <div class="donate-bank">TECHCOMBANK · TRAN MINH QUOC · 9993 6496 388</div>
+      <div class="actions" style="margin-top:10px"><button class="btn ghost" id="copyStkBtn" type="button">Copy STK</button></div>
+    </details>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card" style="margin-top:16px">
+    <details class="acc">
+      <summary>Xử lý lỗi nhanh</summary>
+      <ul class="faq">
+        <li><b>Bật Chế độ nhà phát triển:</b> Cài đặt → Cài đặt chung → Cài đặt về thiết bị → bật Chế độ nhà phát triển, rồi khởi động lại máy nếu iOS yêu cầu.</li>
+        <li><b>Tin cậy chứng chỉ:</b> Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → chọn chứng chỉ → Tin cậy. Cert doanh nghiệp còn phải bật trong Cài đặt → Cài đặt chung → Giới thiệu → Cài đặt chứng chỉ doanh nghiệp.</li>
+        <li><b>“Không thể xác minh tính toàn vẹn”:</b> DNS chưa đúng/chưa bật, hoặc cert đã bị thu hồi. Kiểm tra DNS (không bật VPN) rồi thử ký lại bằng cert khác.</li>
+        <li><b>“Không thể cài đặt ứng dụng”:</b> Thường do cert free bị thu hồi, hết hạn, hoặc app có PlugIns lỗi. Thử cert khác và bật “Xoá Extensions / PlugIns”.</li>
+        <li><b>Luôn mở bằng Safari</b> trên iPhone để link cài hoạt động (không dùng trình duyệt trong Discord/Telegram/Facebook…).</li>
+      </ul>
     </details>
   </div>
 </div>
@@ -319,6 +423,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shortCert = s => String(s || "").replace(/^iPhone Distribution:\s*/i, "");
 let APPS = [], CERTS = [], BASE_URL = location.origin, SEL_APP = null, polling = null;
+let MAX_UPLOAD_MB = 400, SIGNED_TTL = 900, TWEAK_ID = null, countdownTimer = null;
 function isExpired(c){
   const t = Date.now();
   const pe = c.profile_expires ? new Date(c.profile_expires).getTime() : 0;
@@ -343,7 +448,38 @@ function showOk(m){ const b=$("#okBox"); b.textContent=m; b.style.display="block
 function hideMsgs(){ $("#errBox").style.display="none"; $("#okBox").style.display="none"; }
 function fmtSize(n){ if(!n) return ""; if(n>1048576) return (n/1048576).toFixed(1)+" MB"; if(n>1024) return Math.round(n/1024)+" KB"; return n+" B"; }
 
+/* ---------- in-app browser banner ---------- */
+(function(){
+  const ua = navigator.userAgent || "";
+  const inApp = /Discord|Telegram|FBAN|FBAV|FB_IAB|Messenger|Zalo|Line\/|TikTok|Instagram|MicroMessenger|WebView|wv\)/i.test(ua)
+    || (/iPhone|iPad|iPod/.test(ua) && !/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua));
+  if (!inApp || sessionStorage.getItem("inapp_banner_off")) return;
+  const el = $("#inAppBanner");
+  if (!el) return;
+  el.classList.remove("hide");
+  $("#inAppBannerClose").addEventListener("click", () => { el.classList.add("hide"); sessionStorage.setItem("inapp_banner_off", "1"); });
+})();
+
 /* ---------- upload ---------- */
+function uploadXhr(path, fd, onProgress){
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", path);
+    if (token()) xhr.setRequestHeader("X-Admin-Token", token());
+    xhr.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100)); };
+    xhr.onload = () => {
+      let j = {}; try { j = JSON.parse(xhr.responseText); } catch(e){}
+      if (xhr.status === 401){
+        const t = prompt("Máy chủ yêu cầu admin token:");
+        if (t){ localStorage.setItem("signer_token", t); resolve(uploadXhr(path, fd, onProgress)); return; }
+        reject(new Error("Cần admin token."));
+      } else if (xhr.status >= 200 && xhr.status < 300) resolve(j);
+      else reject(new Error(j.error || ("Lỗi HTTP " + xhr.status)));
+    };
+    xhr.onerror = () => reject(new Error("Lỗi mạng khi tải lên."));
+    xhr.send(fd);
+  });
+}
 async function uploadTo(path, fd){
   const h = {}; if (token()) h["X-Admin-Token"] = token();
   const r = await fetch(path, {method:"POST", body:fd, headers:h});
@@ -362,14 +498,24 @@ dropZone.addEventListener("drop", e => {
 });
 $("#appFile").addEventListener("change", e => { const f=e.target.files[0]; if(f) uploadApp(f); e.target.value=""; });
 async function uploadApp(file){
-  hideMsgs(); $("#appUpInfo").textContent = "Đang tải " + file.name + " …";
+  hideMsgs(); $("#appUpInfo").textContent = "";
+  if (MAX_UPLOAD_MB && file.size > MAX_UPLOAD_MB * 1024 * 1024)
+    return showErr(`File quá lớn (tối đa ${MAX_UPLOAD_MB} MB).`);
+  const prog = $("#appUpProg");
+  prog.classList.remove("hide");
+  $("#appUpBar").style.width = "0"; $("#appUpPct").textContent = "0%";
+  $("#appUpState").textContent = "Đang tải lên " + file.name;
   try{
     const fd = new FormData(); fd.append("file", file);
-    const j = await uploadTo("/api/apps/upload", fd);
+    const j = await uploadXhr("/api/apps/upload", fd, p => {
+      $("#appUpBar").style.width = p + "%";
+      $("#appUpPct").textContent = p + "%";
+      $("#appUpState").textContent = "Đang tải lên " + p + "%…";
+    });
     showOk("Đã thêm IPA: " + file.name); await refresh();
     if (j.app && j.app.id) selectApp(j.app.id);
   }catch(e){ showErr(e.message); }
-  $("#appUpInfo").textContent = "";
+  finally{ prog.classList.add("hide"); }
 }
 
 /* ---------- render ---------- */
@@ -422,27 +568,39 @@ function selectApp(id){
   renderApps(); renderSign();
   $("#signCard").scrollIntoView({behavior:"smooth", block:"start"});
 }
+let LAST_BUNDLE_APP = null;
 function renderSign(){
   const app = APPS.find(a => a.id === SEL_APP);
   $("#signCard").classList.toggle("hide", !app);
   if (!app) return;
   const usable = CERTS.filter(c => !isExpired(c));
+  const prev = $("#signCert").value;
   $("#signCert").innerHTML = usable.length
     ? usable.map(c => `<option value="${c.id}">${esc(shortCert(c.cert_cn || c.name))}${c.revoked === false ? " · chưa bị thu hồi" : c.revoked === true ? " · cần dns" : ""}</option>`).join("")
     : `<option value="">(chưa có chứng chỉ nào)</option>`;
+  if (prev && usable.some(c => c.id === prev)) $("#signCert").value = prev;
   syncBundle();
 }
 function syncBundle(){
+  const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
   const c = CERTS.find(x => x.id === $("#signCert").value);
   const a = APPS.find(x => x.id === SEL_APP);
   const inp = $("#signBundle"), hint = $("#bundleHint");
-  if (c && c.fixed_bundle_id){
-    inp.value = c.fixed_bundle_id; inp.readOnly = true;
-    hint.innerHTML = "Profile này <b>cố định</b> Bundle ID theo AppID — không đổi được.";
+  if (!manual && c && c.fixed_bundle_id){
+    inp.value = c.fixed_bundle_id; inp.readOnly = true; inp.placeholder = "";
+    hint.innerHTML = `Profile này <b>cố định</b> Bundle ID <b>${esc(c.fixed_bundle_id)}</b> (Apple giữ nguyên) — không đổi được trên máy.`;
   } else {
-    inp.readOnly = false; inp.value = a ? a.bundle_id : "";
-    hint.textContent = "Profile wildcard: có thể đặt Bundle ID bất kỳ.";
+    inp.readOnly = false;
+    inp.placeholder = "vd: com.tenban.myapp";
+    if (LAST_BUNDLE_APP !== SEL_APP || !inp.value || inp.dataset.locked === "1"){
+      inp.value = a ? a.bundle_id : "";
+    }
+    hint.textContent = manual
+      ? "Chứng chỉ tự nhập: đặt Bundle ID khớp AppID trong profile (wildcard thì đặt gì cũng được)."
+      : "Profile wildcard: có thể đặt Bundle ID bất kỳ (nên bắt đầu bằng Team ID của profile).";
   }
+  inp.dataset.locked = inp.readOnly ? "1" : "";
+  LAST_BUNDLE_APP = SEL_APP;
 }
 $("#signCert").addEventListener("change", syncBundle);
 document.querySelectorAll('input[name="certmode"]').forEach(r => r.addEventListener("change", () => {
@@ -451,8 +609,53 @@ document.querySelectorAll('input[name="certmode"]').forEach(r => r.addEventListe
   $("#manualBox").classList.toggle("hide", !manual);
   $("#modeExisting").classList.toggle("on", !manual);
   $("#modeManual").classList.toggle("on", manual);
-  if (!manual) syncBundle();
+  syncBundle();
 }));
+
+/* ---------- icon app tuỳ chỉnh ---------- */
+let ICON_FILE = null, ICON_URL = null;
+const ICON_MAX = 5 * 1024 * 1024;
+function setIconFile(f){
+  ICON_FILE = f || null;
+  if (ICON_URL){ URL.revokeObjectURL(ICON_URL); ICON_URL = null; }
+  const row = $("#iconPreviewRow");
+  if (!ICON_FILE){
+    row.classList.add("hide");
+    $("#iconPreview").removeAttribute("src");
+    $("#iconInfo").textContent = "";
+    return;
+  }
+  ICON_URL = URL.createObjectURL(ICON_FILE);
+  $("#iconPreview").src = ICON_URL;
+  $("#iconInfo").textContent = ICON_FILE.name + " · " + fmtSize(ICON_FILE.size);
+  row.classList.remove("hide");
+}
+$("#signIcon").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return setIconFile(null);
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)){ e.target.value = ""; return showErr("Icon chỉ nhận PNG/JPEG/WebP."); }
+  if (f.size > ICON_MAX){ e.target.value = ""; return showErr("Icon quá lớn (tối đa 5 MB)."); }
+  hideMsgs(); setIconFile(f);
+});
+$("#iconClear").addEventListener("click", () => { $("#signIcon").value = ""; setIconFile(null); });
+
+/* ---------- tweak tuỳ chọn ---------- */
+$("#signTweak").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  hideMsgs();
+  if (f.size > 100 * 1024 * 1024) { e.target.value = ""; return showErr("Tweak tối đa 100 MB."); }
+  $("#tweakHint").textContent = f.name + " · đang tải lên…";
+  try{
+    const fd = new FormData(); fd.append("tweak", f);
+    const j = await uploadTo("/api/tweaks/upload", fd);
+    TWEAK_ID = j.tweakId;
+    $("#tweakHint").textContent = "Đã chọn: " + (j.name || f.name);
+  }catch(err){ TWEAK_ID = null; $("#tweakHint").textContent = "Chỉ nhận .dylib hoặc .deb, tối đa 100 MB."; showErr(err.message); }
+});
+
+function signStep(p){
+  return p >= 90 ? "Tạo link cài…" : "Đang ký…";
+}
 
 $("#signBtn").addEventListener("click", async () => {
   hideMsgs();
@@ -475,32 +678,60 @@ $("#signBtn").addEventListener("click", async () => {
     }catch(e){ $("#signBtn").disabled = false; return showErr(e.message); }
   }
   if (!certId) return showErr("Chọn chứng chỉ.");
-  const body = {appId: SEL_APP, certId, bundleId: desiredBundle, appName: desiredName, bundleVersion: desiredVer, cleanup: true, ephemeralCert: manual};
+  let iconId = "";
+  if (ICON_FILE){
+    $("#signBtn").disabled = true;
+    try{
+      const fd = new FormData(); fd.append("icon", ICON_FILE);
+      const j = await uploadTo("/api/icons/upload", fd);
+      iconId = j.iconId || "";
+    }catch(e){ $("#signBtn").disabled = false; return showErr(e.message); }
+  }
+  const body = {appId: SEL_APP, certId, bundleId: desiredBundle, appName: desiredName, bundleVersion: desiredVer,
+                cleanup: true, ephemeralCert: manual, iconId, tweakId: TWEAK_ID || undefined,
+                removeExtensions: $("#optRemoveExt").checked, fileSharing: $("#optFileSharing").checked};
   $("#signBtn").disabled = true; $("#signBtn").textContent = "Đang ký…";
-  $("#signLog").classList.remove("hide");
+  $("#logDetails").open = false; $("#signLog").textContent = "";
+  clearInterval(countdownTimer);
   $("#signResult").classList.add("hide");
-  $("#signBar").style.width = "0"; $("#signPct").textContent = "0%"; $("#signState").textContent = "Đang bắt đầu…";
+  $("#signBar").style.width = "0"; $("#signPct").textContent = "0%"; $("#signState").textContent = "Đang tải lên…";
+  $("#queueNote").classList.add("hide");
   try{
     const j = await api("/api/sign", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
     clearInterval(polling);
     polling = setInterval(async () => {
       try{
         const job = await api("/api/jobs/" + j.jobId);
-        $("#signBar").style.width = (job.progress||0) + "%";
-        $("#signPct").textContent = (job.progress||0) + "%";
-        $("#signState").textContent = job.status === "done" ? "Ký xong" : job.status === "error" ? "Ký thất bại" : "Đang ký…";
+        const p = job.progress || 0;
+        $("#signBar").style.width = p + "%";
+        $("#signPct").textContent = p + "%";
+        $("#signState").textContent = job.status === "done" ? "Tạo link cài…" : job.status === "error" ? "Ký thất bại" : signStep(p);
+        const qa = job.queue_ahead || 0;
+        if (job.status === "running" && qa > 0){
+          $("#queueMsg").textContent = `Đang có ${qa} yêu cầu phía trước, vui lòng đợi…`;
+          $("#queueNote").classList.remove("hide");
+        } else {
+          $("#queueNote").classList.add("hide");
+        }
         $("#signLog").textContent = (job.log||[]).join("\n");
         $("#signLog").scrollTop = $("#signLog").scrollHeight;
         if (job.status === "done"){
           clearInterval(polling); $("#signBtn").disabled = false; $("#signBtn").textContent = "Ký IPA";
+          $("#signIcon").value = ""; setIconFile(null);
+          $("#signTweak").value = ""; TWEAK_ID = null;
+          $("#tweakHint").textContent = "Tuỳ chọn, tối đa 100 MB. Tweak được nhúng vào app trước khi ký.";
+          $("#signState").textContent = "Ký xong";
           showOk("Ký thành công.");
-          showInstall(job.result || {});
+          const res = job.result || {};
+          showInstall(res);
+          saveHistory({title: res.title || "", bundle_id: res.bundle_id || "", cert_cn: res.cert_cn || "", cert_id: res.cert_id || "", at: new Date().toISOString()});
           await refresh();
         } else if (job.status === "error"){
           clearInterval(polling); $("#signBtn").disabled = false; $("#signBtn").textContent = "Ký IPA";
-          showErr(job.error || "Ký thất bại — xem log bên dưới.");
+          $("#signTweak").value = ""; TWEAK_ID = null;
+          showErr(job.error || "Ký thất bại — mở log kỹ thuật để xem chi tiết.");
         }
-      }catch(e){ clearInterval(polling); $("#signBtn").disabled=false; $("#signBtn").textContent = "Ký IPA"; showErr(e.message); }
+      }catch(e){ clearInterval(polling); $("#signBtn").disabled=false; $("#signBtn").textContent = "Ký IPA"; $("#queueNote").classList.add("hide"); showErr(e.message); }
     }, 600);
   }catch(e){ $("#signBtn").disabled=false; $("#signBtn").textContent = "Ký IPA"; showErr(e.message); }
 });
@@ -512,6 +743,9 @@ async function refresh(){
     const revRank = c => c.revoked === false ? 0 : c.revoked === true ? 2 : 1;
     CERTS = (c.certs || []).sort((x, y) => revRank(x) - revRank(y) || (Date.parse(y.uploaded_at) || 0) - (Date.parse(x.uploaded_at) || 0) || (Date.parse(y.cert_expires) || 0) - (Date.parse(x.cert_expires) || 0));
     BASE_URL = h.base_url || location.origin;
+    if (h.max_upload_mb) MAX_UPLOAD_MB = h.max_upload_mb;
+    if (h.signed_ttl) SIGNED_TTL = h.signed_ttl;
+    if ($("#maxUploadHint")) $("#maxUploadHint").textContent = MAX_UPLOAD_MB;
     if (h.discord_url && $("#discordLink")) $("#discordLink").href = h.discord_url;
     if (h.telegram_url && $("#telegramLink")) $("#telegramLink").href = h.telegram_url;
     if (SEL_APP && !APPS.some(x => x.id === SEL_APP)) SEL_APP = null;
@@ -523,11 +757,15 @@ function showInstall(res){
   const base = BASE_URL.replace(/\/$/,"");
   const installUrl = base + "/install/" + res.id;
   const itms = "itms-services://?action=download-manifest&url=" + encodeURIComponent(base + "/files/" + res.id + "/manifest.plist");
+  const qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(installUrl);
   const el = $("#signResult");
   el.classList.remove("hide");
   el.innerHTML = `<div class="install-card">
     <div class="t">${esc(res.title || "Đã ký")}</div>
     <div class="m">${esc(res.bundle_id || "")}${res.version ? " · v" + esc(res.version) : ""}${res.cert_cn ? " · " + esc(shortCert(res.cert_cn)) : ""}</div>
+    <img class="qr" src="${esc(qrSrc)}" alt="QR link cài" onerror="this.style.display='none';var f=document.getElementById('qrFallback');if(f)f.style.display='block'">
+    <div class="qr-fallback" id="qrFallback">Không tải được QR — dùng nút “Copy link cài” bên dưới.</div>
+    <div class="m countdown" id="installCountdown"></div>
     <div class="actions">
       <a class="btn primary" href="${itms}">Cài đặt ngay</a>
       <a class="btn" href="/files/${res.id}/app.ipa">Tải .ipa</a>
@@ -540,7 +778,49 @@ function showInstall(res){
     try{ await navigator.clipboard.writeText(installUrl); showOk("Đã copy link: " + installUrl); }
     catch(e){ prompt("Copy link cài đặt:", installUrl); }
   });
+  /* đếm ngược thời gian tự xoá theo signed_ttl từ /api/health */
+  clearInterval(countdownTimer);
+  const deadline = Date.now() + (SIGNED_TTL || 900) * 1000;
+  const tick = () => {
+    const box = $("#installCountdown");
+    if (!box){ clearInterval(countdownTimer); return; }
+    const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+    const mm = String(Math.floor(left / 60)).padStart(2, "0"), ss = String(left % 60).padStart(2, "0");
+    box.textContent = left > 0 ? `Tự xoá sau ${mm}:${ss}` : "Bản ký đã hết hạn — hãy ký lại.";
+    if (left <= 0) clearInterval(countdownTimer);
+  };
+  tick(); countdownTimer = setInterval(tick, 1000);
 }
+
+/* ---------- lịch sử ký gần đây (localStorage) ---------- */
+const HIST_KEY = "signer_history";
+function loadHistory(){
+  try{ const h = JSON.parse(localStorage.getItem(HIST_KEY)); return Array.isArray(h) ? h : []; }
+  catch(e){ return []; }
+}
+function saveHistory(entry){
+  if (!entry.title && !entry.bundle_id) return;
+  const h = loadHistory().filter(x => !(x.bundle_id === entry.bundle_id && x.cert_id === entry.cert_id));
+  h.unshift(entry);
+  try{ localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, 5))); }catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  const h = loadHistory(), card = $("#historyCard");
+  if (!card) return;
+  card.classList.toggle("hide", !h.length);
+  $("#histSummary").textContent = `Lịch sử ký gần đây (${h.length})`;
+  $("#histList").innerHTML = h.map(x => {
+    const d = new Date(x.at), p = n => String(n).padStart(2, "0");
+    const when = isNaN(d) ? "" : `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    return `<div class="hist-item"><div class="grow">
+      <b>${esc(x.title || "App")}</b>
+      <div class="m">${esc(x.bundle_id || "")}</div>
+      <div class="m">${esc(shortCert(x.cert_cn || ""))}${when ? " · " + when : ""}</div>
+    </div></div>`;
+  }).join("");
+}
+$("#histClear").addEventListener("click", () => { localStorage.removeItem(HIST_KEY); renderHistory(); });
 const dnsModal = $("#dnsModal");
 const openDnsModal = () => dnsModal.classList.remove("hide");
 const closeDnsModal = () => dnsModal.classList.add("hide");
@@ -549,6 +829,13 @@ $("#dnsModalClose").addEventListener("click", closeDnsModal);
 $("#dnsModalOk").addEventListener("click", closeDnsModal);
 dnsModal.addEventListener("click", e => { if (e.target === dnsModal) closeDnsModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !dnsModal.classList.contains("hide")) closeDnsModal(); });
+$("#copyStkBtn").addEventListener("click", async () => {
+  const stk = "99936496388";
+  try{ await navigator.clipboard.writeText(stk); showOk("Đã copy STK: " + stk); }
+  catch(e){ prompt("Copy số tài khoản:", stk); showOk("STK: " + stk); }
+});
+document.querySelectorAll('a[href="#donateCard"]').forEach(a => a.addEventListener("click", () => { $("#donateDetails").open = true; }));
+renderHistory();
 refresh();
 </script>
 </body>
