@@ -3,17 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080808">
+<meta name="theme-color" content="#090909">
 <title>DoDo ipa</title>
 <style>
 :root{
+  color-scheme:dark;
   --bg:#080808; --card:#141414; --raised:#1b1b1b; --line:#303030;
   --txt:#fff; --mut:#a3a3a3; --dim:#6b6b6b;
   --r:16px; --r-sm:10px;
   --ease:cubic-bezier(.2,.6,.2,1);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;color-scheme:dark}
+/* dark scrollbars everywhere, including modal bodies */
+*{scrollbar-width:thin;scrollbar-color:#2f2f2f #0d0d0d}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0d0d0d}
+::-webkit-scrollbar-thumb{background:#2f2f2f;border-radius:99px;border:2px solid #0d0d0d}
+::-webkit-scrollbar-thumb:hover{background:#3d3d3d}
+::-webkit-scrollbar-corner{background:#0d0d0d}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.55;padding:24px 16px 64px;padding-bottom:calc(64px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea,pre,code,kbd,samp{font-family:inherit}
 @supports(padding:max(0px)){
@@ -35,6 +43,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .sub .chip:hover{color:var(--txt);border-color:#4a4a4a;background:rgba(255,255,255,.07)}
 .sub .chip svg{width:13px;height:13px;flex:none;opacity:.8;transition:opacity .18s var(--ease)}
 .sub .chip:hover svg{opacity:1}
+@media(pointer:coarse){.sub .chip{min-height:44px;padding-top:9px;padding-bottom:9px}}
 
 /* card + section */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;transition:border-color .18s var(--ease)}
@@ -68,7 +77,7 @@ img.ic{width:52px;height:52px;border-radius:12px;background:#000;object-fit:cove
 .modal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-width:480px;width:100%;max-height:86vh;max-height:88dvh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .modal-head b{font-size:15px}
-.modal-close{background:transparent;border:1px solid var(--line);color:var(--mut);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center;transition:border-color .18s var(--ease),color .18s var(--ease)}
+.modal-close{background:transparent;border:1px solid var(--line);color:var(--mut);width:32px;height:32px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:18px;line-height:1;display:grid;place-items:center;transition:border-color .18s var(--ease),color .18s var(--ease)}
 .modal-close:hover{border-color:#fff;color:#fff}
 .guide-steps{margin:0 0 14px;padding-left:18px;color:var(--mut);font-size:13px;line-height:1.65}
 .guide-steps li{margin-bottom:6px}
@@ -131,8 +140,12 @@ pre.log{background:#0b0b0b;border:1px solid var(--line);border-radius:var(--r-sm
 /* accordion */
 details.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--txt)}
 details.acc>summary::-webkit-details-marker{display:none}
-details.acc>summary::after{content:"+";font-size:16px;color:var(--mut);transition:transform .2s var(--ease)}
-details.acc[open]>summary::after{transform:rotate(45deg)}
+details.acc>summary::after{
+  content:"";flex:none;width:20px;height:20px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition:transform .2s ease;
+}
+details.acc[open]>summary::after{transform:rotate(180deg)}
 details.acc[open]>summary{margin-bottom:12px}
 
 /* install result */
@@ -156,12 +169,14 @@ details.acc[open]>summary{margin-bottom:12px}
   .seg label{padding:10px 6px;font-size:12.5px}
   .actions .btn{min-height:44px}
   pre.log{font-size:10.5px}
-  #dnsModal .modal{padding:14px;max-height:88dvh}
-  #dnsModal .modal-head{margin-bottom:10px}
+  .sub .chip{min-height:40px;padding-top:8px;padding-bottom:8px}
+  #dnsModal .modal{padding:0;max-height:88dvh}
+  #dnsModal .modal-head{padding:14px 14px 10px;margin-bottom:0}
+  #dnsModal .modal-body{padding:0 14px 12px}
   #dnsModal .guide-steps{margin-bottom:10px;line-height:1.55}
   #dnsModal .guide-steps li{margin-bottom:4px}
   #dnsModal .warn-box,#dnsModal .tip-box{padding:10px 12px;margin-top:10px}
-  #dnsModal .actions{margin-top:10px!important}
+  #dnsModal .modal-foot{padding:10px 14px 14px;margin-top:0}
 }
 /* iPad */
 @media(min-width:768px){
@@ -225,9 +240,80 @@ input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;flex:none;accent
 .queue-note .qn-sub{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
 .queue-note a{color:var(--mut);text-decoration:underline;text-underline-offset:2px}
 .queue-note a:hover{color:var(--txt)}
-.donate-lead{color:var(--mut);font-size:13px;line-height:1.6;margin:0 0 14px}
-.donate-qr{display:block;width:100%;max-width:220px;margin:0 auto 14px;border-radius:16px;background:#fff;padding:10px;border:1px solid var(--line)}
-.donate-bank{text-align:center;font-size:13px;font-weight:600;letter-spacing:.3px;word-break:break-word}
+/* ---------- bottom stack: certs / FAQ / donate ---------- */
+.bottom-stack{display:flex;flex-direction:column;gap:18px;margin-top:36px}
+
+/* 1. cert utility card */
+.cert-card{padding:0;overflow:hidden}
+.cert-card details>summary{padding:16px 18px;margin-bottom:0}
+.cert-card details[open]>summary{margin-bottom:0}
+.cert-sum{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto}
+.cert-sum .sum-ic{width:34px;height:34px;border-radius:11px;background:#1f1f1f;border:1px solid #2c2c2c;display:grid;place-items:center;color:#d8d8d8;flex:none}
+.cert-sum .sum-txt{min-width:0;display:block}
+.cert-sum .sum-title{display:block;font-size:15px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cert-sum .sum-sub{display:block;font-size:11.5px;font-weight:500;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cert-stats{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+.stat{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:#1c1c1c;font-variant-numeric:tabular-nums}
+.stat i{width:7px;height:7px;border-radius:50%;display:block;flex:none}
+.stat.ok{color:#4ade80}.stat.ok i{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.12)}
+.stat.warn{color:#fbbf24}.stat.warn i{background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.12)}
+.cert-tools{padding:0 18px}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.pill{font-family:inherit;font-size:12px;font-weight:600;color:var(--mut);background:#171717;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease)}
+.pill:hover{color:var(--txt);border-color:#454545}
+.pill.on{background:#f5f5f5;border-color:#f5f5f5;color:#111}
+#certList{padding:0 18px 18px}
+#certList .card{margin-bottom:8px}
+.cert-row .m{font-size:11.5px;line-height:1.5}
+.cert-empty{color:var(--mut);font-size:13px;padding:4px 0 8px}
+
+/* 2. hairline FAQ */
+.faq-block{display:flex;flex-direction:column}
+.faq-label{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 2px;margin:0 0 6px}
+.faq-item{border:0;border-bottom:1px solid #222;border-radius:0;background:transparent}
+.faq-item>summary{padding:14px 2px;font-size:14px;font-weight:600;gap:12px}
+.faq-item>summary:hover{color:#fff}
+details.faq-item[open]>summary{margin-bottom:0}
+.faq-body{margin:0;padding:0 2px 14px;color:var(--mut);font-size:13px;line-height:1.65}
+.faq-body b{color:var(--txt)}
+
+/* 3. donate footer card */
+#donateCard{scroll-margin-top:20px}
+.donate-block{border:1px dashed #3a3a3a;border-radius:20px;background:linear-gradient(180deg,#121212 0%,#0b0b0b 100%);overflow:hidden}
+.donate-block>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:15px 18px;font-size:13.5px;font-weight:600;color:var(--txt)}
+.donate-block>details>summary::-webkit-details-marker{display:none}
+.donate-block>details>summary:hover{color:#fff}
+.donate-arrow{margin-left:auto;color:var(--mut);font-size:16px;line-height:1;transition:transform .2s ease,color .2s ease}
+.donate-block details[open] .donate-arrow{transform:rotate(90deg);color:var(--txt)}
+.donate-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;padding:18px;border-top:1px solid #1f1f1f}
+.donate-lead{color:var(--mut);font-size:13px;line-height:1.6;margin:0 0 12px}
+.donate-bank{font-size:13px;font-weight:600;letter-spacing:.2px;color:var(--txt);line-height:1.7;overflow-wrap:anywhere}
+.donate-bank .stk{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:14px;letter-spacing:.5px;color:#fff;white-space:nowrap}
+.donate-body .actions{margin-top:12px}
+#copyStkBtn{min-height:40px}
+.qr-frame{background:#fff;border-radius:16px;padding:10px;width:190px;max-width:100%;display:grid;place-items:center;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.qr-frame img{display:block;width:100%;height:auto;border-radius:8px}
+@media(max-width:560px){
+  .donate-body{grid-template-columns:1fr;gap:16px}
+  .qr-frame{width:170px;margin:0 auto}
+}
+
+/* DNS modal: flex column, scrollable body, pinned footer */
+#dnsModal .modal{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;overflow:hidden;padding:0}
+#dnsModal .modal-head{flex:none;padding:20px 20px 14px;margin:0}
+#dnsModal .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 20px 16px}
+#dnsModal .modal-body .guide-steps{margin:0 0 14px}
+#dnsModal .modal-foot{flex:none;display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:14px 20px 20px;border-top:1px solid var(--line);background:var(--card)}
+#dnsModal .modal-foot .btn{flex:1;min-height:44px}
+
+/* unify the two header buttons */
+.top-actions .btn{font-size:13.5px;font-weight:600;padding:10px 14px}
+
+/* comfortable touch targets on mobile */
+@media(max-width:600px){
+  .pill{min-height:44px;padding:10px 14px}
+  .modal-close{width:44px;height:44px}
+}
 
 </style>
 </head>
@@ -243,7 +329,7 @@ input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;flex:none;accent
       <div class="brandname">DoDo <span>ipa</span></div>
     </div>
     <div class="top-actions">
-      <button class="btn ghost" id="dnsGuideBtn" type="button" style="padding:10px 14px;font-size:13.5px">Hướng dẫn DNS</button>
+      <button class="btn ghost" id="dnsGuideBtn" type="button">Hướng dẫn DNS</button>
       <a class="btn ghost dns" href="/dns.mobileconfig">Tải DNS</a>
     </div>
   </header>
@@ -255,35 +341,37 @@ input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;flex:none;accent
 
   <!-- MODAL HƯỚNG DẪN DNS -->
   <div class="modal-bg hide" id="dnsModal" role="dialog" aria-modal="true" aria-labelledby="dnsModalTitle">
-    <div class="modal">
+    <div class="modal" id="dnsModalBox">
       <div class="modal-head">
         <b id="dnsModalTitle">Hướng dẫn cài &amp; dùng DNS</b>
         <button class="modal-close" id="dnsModalClose" type="button" aria-label="Đóng">×</button>
       </div>
-      <ol class="guide-steps">
-        <li>Mở bằng <b>Safari</b>, bấm <b>Tải DNS</b> → <b>Cho phép</b>.</li>
-        <li>Vào <b>Cài đặt → Đã tải về hồ sơ → Cài đặt</b>.</li>
-        <li>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, kiểm tra <b>đã chọn đúng tên hồ sơ DNS</b> vừa tải (không để chế độ Tự động, phải chọn thủ công đúng tên hồ sơ DNS).</li>
-        <li>Quay lại ký/cài IPA, vào <b>VPN &amp; Quản lý thiết bị → Tin cậy</b> cert. Nếu iOS mới yêu cầu <b>khởi động lại</b> sau khi tin cậy thì làm theo.</li>
-      </ol>
-      <div class="warn-box">
-        <div class="wt">⚠️ CẢNH BÁO QUAN TRỌNG</div>
-        <div>Không bật <b>VPN</b> và không <b>TẮT NGUỒN</b> khi đang dùng DNS — có thể gây lỗi mạng/DNS.</div>
-        <ul>
-          <li>Giữ mạng ổn định.</li>
-          <li>Không tự đổi DNS.</li>
-          <li>Không dùng VPN/ẩn IP.</li>
-        </ul>
-      </div>
-      <div class="tip-box">
-        <div class="wt">🔧 Cài IPA bị lỗi?</div>
-        <div>iOS báo <b class="err-msg">"Không thể cài đặt ứng dụng"</b> hay <b class="err-msg">"Không thể xác minh tính toàn vẹn"</b>: có thể do DNS chưa đúng/chưa bật, hoặc trước đó máy đã cài IPA bằng cert này và bị Apple thu hồi hẳn trên máy nên không cài lại được bằng cert cũ. Thử:</div>
-        <ol>
-          <li>Kiểm tra lại DNS đã chọn đúng tên và đang bật (tắt VPN/proxy).</li>
-          <li>Nếu lỡ khởi động lại máy hoặc bật VPN, hãy ký và <b>cài lại IPA bằng một cert khác</b> với cert đã cài trước đó.</li>
+      <div class="modal-body">
+        <ol class="guide-steps">
+          <li>Mở bằng <b>Safari</b>, bấm <b>Tải DNS</b> → <b>Cho phép</b>.</li>
+          <li>Vào <b>Cài đặt → Hồ sơ đã tải về → Cài đặt</b>.</li>
+          <li>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, kiểm tra <b>đã chọn đúng tên hồ sơ DNS</b> vừa tải (không để chế độ Tự động, phải chọn thủ công đúng tên hồ sơ DNS).</li>
+          <li>Quay lại ký/cài IPA, vào <b>VPN &amp; Quản lý thiết bị → Tin cậy</b> cert. Nếu iOS mới yêu cầu <b>khởi động lại</b> sau khi tin cậy thì làm theo.</li>
         </ol>
+        <div class="warn-box">
+          <div class="wt">⚠️ CẢNH BÁO QUAN TRỌNG</div>
+          <div>Không bật <b>VPN</b> và không <b>TẮT NGUỒN</b> khi đang dùng DNS — có thể gây lỗi mạng/DNS.</div>
+          <ul>
+            <li>Giữ mạng ổn định.</li>
+            <li>Không tự đổi DNS.</li>
+            <li>Không dùng VPN/ẩn IP.</li>
+          </ul>
+        </div>
+        <div class="tip-box">
+          <div class="wt">🔧 Cài IPA bị lỗi?</div>
+          <div>iOS báo <b class="err-msg">"Không thể cài đặt ứng dụng"</b> hay <b class="err-msg">"Không thể xác minh tính toàn vẹn"</b>: có thể do DNS chưa đúng/chưa bật, hoặc trước đó máy đã cài IPA bằng cert này và bị Apple thu hồi hẳn trên máy nên không cài lại được bằng cert cũ. Thử:</div>
+          <ol>
+            <li>Kiểm tra lại DNS đã chọn đúng tên và đang bật (tắt VPN/proxy).</li>
+            <li>Nếu lỡ khởi động lại máy hoặc bật VPN, hãy ký và <b>cài lại IPA bằng một cert khác</b> với cert đã cài trước đó.</li>
+          </ol>
+        </div>
       </div>
-      <div class="actions" style="margin-top:14px">
+      <div class="actions modal-foot">
         <a class="btn primary" href="/dns.mobileconfig">Tải DNS</a>
         <button class="btn ghost" id="dnsModalOk" type="button">Đã hiểu</button>
       </div>
@@ -323,24 +411,24 @@ input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;flex:none;accent
     </div>
 
     <div id="manualBox" class="hide">
-      <label>Tên gọi (không bắt buộc)</label><input id="certName" placeholder="Ví dụ: cert của tôi">
+      <label>Tên gọi (không bắt buộc)</label><input id="certName" maxlength="80" placeholder="Ví dụ: cert của tôi">
       <div class="grid2">
         <div><label>File .p12</label><input type="file" id="p12File" accept=".p12"></div>
         <div><label>File .mobileprovision</label><input type="file" id="mpFile" accept=".mobileprovision,.provisionprofile"></div>
       </div>
-      <label>Mật khẩu .p12</label><input id="certPw" type="password" autocomplete="current-password" placeholder="Mật khẩu của file .p12">
+      <label>Mật khẩu .p12</label><input id="certPw" type="password" maxlength="200" autocomplete="current-password" placeholder="Mật khẩu của file .p12">
       <div class="hint">Cert tự nhập chỉ dùng để ký 1 lần và tự xoá khỏi máy chủ ngay sau khi ký (kể cả khi ký lỗi).</div>
     </div>
 
-    <label>Bundle ID sau ký (tuỳ chọn)</label><input id="signBundle" autocomplete="off" spellcheck="false">
+    <label>Bundle ID sau ký (tuỳ chọn)</label><input id="signBundle" maxlength="255" pattern="[A-Za-z0-9.-]*" title="Chỉ chữ không dấu, số, dấu chấm và gạch ngang. VD: com.ten.app" autocomplete="off" spellcheck="false">
     <div class="hint" id="bundleHint"></div>
 
     <details class="acc" id="advOpts" style="margin-top:16px">
       <summary>Tuỳ chọn nâng cao</summary>
 
       <div class="grid2">
-        <div><label>Tên app mới (tuỳ chọn)</label><input id="signAppName" placeholder="Giữ nguyên nếu để trống"></div>
-        <div><label>Phiên bản mới (tuỳ chọn)</label><input id="signVersion" placeholder="Giữ nguyên nếu để trống"></div>
+        <div><label>Tên app mới (tuỳ chọn)</label><input id="signAppName" maxlength="100" placeholder="Giữ nguyên nếu để trống"></div>
+        <div><label>Phiên bản mới (tuỳ chọn)</label><input id="signVersion" maxlength="30" pattern="[0-9.]*" title="Chỉ số và dấu chấm. VD: 1.2.3" placeholder="Giữ nguyên nếu để trống"></div>
       </div>
 
       <label for="signIcon">Đổi icon app</label>
@@ -385,38 +473,80 @@ input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;flex:none;accent
     </details>
   </div>
 
-  <!-- CERTS -->
-  <div class="card" style="margin-top:16px">
-    <details class="acc">
-      <summary id="certSummary">Quản lý chứng chỉ</summary>
+  <!-- 3 BOTTOM SECTIONS: CERTS / FAQ / DONATE -->
+  <div class="bottom-stack">
+
+  <!-- 1. CERTS -->
+  <div class="card cert-card" id="certCard">
+    <details class="acc" id="certDetails">
+      <summary id="certSummary">
+        <span class="cert-sum">
+          <span class="sum-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.3c0 4.6 3.1 8 7.5 9.7 4.4-1.7 7.5-5.1 7.5-9.7V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="sum-txt">
+            <span class="sum-title">Quản lý chứng chỉ</span>
+            <span class="sum-sub" id="certSummarySub">Đang tải…</span>
+          </span>
+        </span>
+        <span class="cert-stats" id="certStats" aria-live="polite"></span>
+      </summary>
+      <div class="cert-tools">
+        <div class="pill-row" id="certFilters" role="group" aria-label="Lọc chứng chỉ">
+          <button type="button" class="pill on" data-cert-filter="all">Tất cả</button>
+          <button type="button" class="pill" data-cert-filter="active">Hoạt động</button>
+          <button type="button" class="pill" data-cert-filter="revoked">Thu hồi · cần DNS</button>
+        </div>
+      </div>
       <div id="certList"></div>
     </details>
   </div>
 
-  <!-- DONATE -->
-  <div class="card" style="margin-top:16px" id="donateCard">
-    <details class="acc" id="donateDetails">
-      <summary>Ủng hộ duy trì máy chủ</summary>
-      <p class="donate-lead">Web hoạt động miễn phí. Nếu thấy hữu ích, bạn có thể ủng hộ chút để mình duy trì và nâng cấp server.</p>
-      <img src="/donate-qr.jpg" alt="QR Donate Techcombank" class="donate-qr">
-      <div class="donate-bank">TECHCOMBANK · TRAN MINH QUOC · 9993 6496 388</div>
-      <div class="actions" style="margin-top:10px"><button class="btn ghost" id="copyStkBtn" type="button">Copy STK</button></div>
+  <!-- 2. FAQ -->
+  <section class="faq-block" aria-labelledby="faqLabel">
+    <div class="faq-label" id="faqLabel">Câu hỏi thường gặp</div>
+    <details class="acc faq-item">
+      <summary>Bật Chế độ nhà phát triển</summary>
+      <p class="faq-body"><b>Cài đặt → Quyền riêng tư &amp; Bảo mật → Chế độ nhà phát triển</b>, bật lên rồi khởi động lại máy nếu iOS yêu cầu.</p>
+    </details>
+    <details class="acc faq-item">
+      <summary>Tin cậy chứng chỉ</summary>
+      <p class="faq-body"><b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị</b> → chọn chứng chỉ → <b>Tin cậy</b>. Cert doanh nghiệp còn phải bật trong <b>Cài đặt → Cài đặt chung → Giới thiệu → Cài đặt chứng chỉ doanh nghiệp</b>.</p>
+    </details>
+    <details class="acc faq-item">
+      <summary>“Không thể xác minh tính toàn vẹn”</summary>
+      <p class="faq-body">DNS chưa đúng/chưa bật, hoặc cert đã bị thu hồi. Kiểm tra DNS (không bật VPN) rồi thử ký lại bằng cert khác.</p>
+    </details>
+    <details class="acc faq-item">
+      <summary>“Không thể cài đặt ứng dụng”</summary>
+      <p class="faq-body">Thường do cert free bị thu hồi, hết hạn, hoặc app có PlugIns lỗi. Thử cert khác và bật <b>“Xoá Extensions / PlugIns”</b>.</p>
+    </details>
+    <details class="acc faq-item">
+      <summary>Luôn mở bằng Safari</summary>
+      <p class="faq-body">Trên iPhone, hãy mở link cài bằng <b>Safari</b> (không dùng trình duyệt trong Discord/Telegram/Facebook…).</p>
+    </details>
+  </section>
+
+  <!-- 3. DONATE -->
+  <div class="donate-block" id="donateCard">
+    <details id="donateDetails">
+      <summary>Thấy tool hữu ích? Mời mình ly cà phê <span class="donate-arrow" aria-hidden="true">→</span></summary>
+      <div class="donate-body">
+        <div class="donate-col">
+          <p class="donate-lead">Web hoạt động miễn phí. Nếu thấy hữu ích, bạn có thể ủng hộ chút để mình duy trì và nâng cấp server.</p>
+          <div class="donate-bank">TECHCOMBANK · TRAN MINH QUOC · <span class="stk">9993 6496 388</span></div>
+          <div class="actions">
+            <button class="btn ghost" id="copyStkBtn" type="button">Copy STK</button>
+          </div>
+        </div>
+        <div class="donate-col qr-col">
+          <div class="qr-frame"><img src="/donate-qr.jpg" alt="QR ủng hộ Techcombank" loading="lazy"></div>
+        </div>
+      </div>
     </details>
   </div>
 
-  <!-- FAQ -->
-  <div class="card" style="margin-top:16px">
-    <details class="acc">
-      <summary>Xử lý lỗi nhanh</summary>
-      <ul class="faq">
-        <li><b>Bật Chế độ nhà phát triển:</b> Cài đặt → Cài đặt chung → Cài đặt về thiết bị → bật Chế độ nhà phát triển, rồi khởi động lại máy nếu iOS yêu cầu.</li>
-        <li><b>Tin cậy chứng chỉ:</b> Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → chọn chứng chỉ → Tin cậy. Cert doanh nghiệp còn phải bật trong Cài đặt → Cài đặt chung → Giới thiệu → Cài đặt chứng chỉ doanh nghiệp.</li>
-        <li><b>“Không thể xác minh tính toàn vẹn”:</b> DNS chưa đúng/chưa bật, hoặc cert đã bị thu hồi. Kiểm tra DNS (không bật VPN) rồi thử ký lại bằng cert khác.</li>
-        <li><b>“Không thể cài đặt ứng dụng”:</b> Thường do cert free bị thu hồi, hết hạn, hoặc app có PlugIns lỗi. Thử cert khác và bật “Xoá Extensions / PlugIns”.</li>
-        <li><b>Luôn mở bằng Safari</b> trên iPhone để link cài hoạt động (không dùng trình duyệt trong Discord/Telegram/Facebook…).</li>
-      </ul>
-    </details>
-  </div>
+  </div><!-- /bottom-stack -->
 </div>
 
 <script>
@@ -522,30 +652,56 @@ async function uploadApp(file){
 /* ---------- render ---------- */
 function fmtDate(iso){
   if (!iso) return "";
-  const d = new Date(iso);
-  if (isNaN(d)) return "";
+  const s = String(iso);
+  /* date-only strings: parse as-is so DD/MM/YYYY never shifts by timezone */
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return "";
   const p = n => String(n).padStart(2, "0");
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
+/* safeguard for cached server text that still embeds YYYY-MM-DD */
+const fmtDateText = s => String(s ?? "").replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (_, y, m, d) => `${d}/${m}/${y}`);
 const certBadge = c => c.revoked === false
   ? `<span class="badge" style="color:#4ade80;border-color:#264b34">● Hoạt động</span>`
   : c.revoked === true
     ? `<span class="badge" style="color:#fbbf24;border-color:#4d3a19">● Thu hồi · cần DNS</span>`
     : `<span class="badge">● Chưa rõ</span>`;
+let CERT_FILTER = "all";
+const certRank = c => c.revoked === false ? 0 : c.revoked === true ? 2 : 1;
 function renderCerts(){
   const live = CERTS.filter(c => !isExpired(c));
-  $("#certSummary").textContent = `Quản lý chứng chỉ (${live.length} còn hạn / ${CERTS.length})`;
-  $("#certList").innerHTML = live.length ? live.map(c => {
+  const nActive = live.filter(c => c.revoked === false).length;
+  const nDns = live.filter(c => c.revoked === true).length;
+  const sub = $("#certSummarySub");
+  if (sub) sub.textContent = `${live.length} còn hạn / ${CERTS.length} tổng`;
+  const stats = $("#certStats");
+  if (stats) stats.innerHTML =
+    `<span class="stat ok" title="Hoạt động" aria-label="Hoạt động: ${nActive}"><i></i>${nActive}</span>` +
+    `<span class="stat warn" title="Thu hồi · cần DNS" aria-label="Thu hồi, cần DNS: ${nDns}"><i></i>${nDns}</span>`;
+  const shown = live
+    .filter(c => CERT_FILTER === "active" ? c.revoked === false : CERT_FILTER === "revoked" ? c.revoked === true : true)
+    .sort((a, b) => certRank(a) - certRank(b)
+      || (Date.parse(b.uploaded_at) || 0) - (Date.parse(a.uploaded_at) || 0)
+      || (Date.parse(b.cert_expires) || 0) - (Date.parse(a.cert_expires) || 0));
+  $("#certList").innerHTML = shown.length ? shown.map(c => {
     const exp = fmtDate(c.profile_expires || c.cert_expires);
     const kind = c.fixed_bundle_id ? `Cố định: ${esc(c.fixed_bundle_id)}` : "Wildcard";
+    const rev = c.revocation_detail ? " · " + esc(fmtDateText(c.revocation_detail)) : "";
     return `
-   <div class="card" style="margin-bottom:8px"><div class="row"><div class="grow">
+   <div class="card cert-row" style="margin-bottom:8px"><div class="row"><div class="grow">
     <div class="t" style="font-size:14px">${esc(shortCert(c.cert_cn || c.name))} ${certBadge(c)}</div>
-    <div class="m">${kind}${exp ? " · Hết hạn " + exp : ""}${c.revocation_detail ? " · " + esc(c.revocation_detail) : ""}</div>
+    <div class="m">${kind}${exp ? " · Hết hạn " + exp : ""}${rev}</div>
    </div></div></div>`;
   }).join("")
-   : `<div class="m">Chưa có chứng chỉ nào còn hạn.</div>`;
+   : `<div class="cert-empty">${live.length ? "Không có chứng chỉ nào trong mục này." : "Chưa có chứng chỉ nào còn hạn."}</div>`;
 }
+document.querySelectorAll("[data-cert-filter]").forEach(b => b.addEventListener("click", () => {
+  CERT_FILTER = b.dataset.certFilter;
+  document.querySelectorAll("[data-cert-filter]").forEach(x => x.classList.toggle("on", x === b));
+  renderCerts();
+}));
 function renderApps(){
   $("#appList").innerHTML = APPS.length ? APPS.map(a => `
    <div class="card ${a.id===SEL_APP?"sel":""}" data-sel-app="${a.id}" style="cursor:pointer"><div class="row">
@@ -665,6 +821,8 @@ $("#signBtn").addEventListener("click", async () => {
   const desiredBundle = $("#signBundle").value.trim();
   const desiredName = $("#signAppName").value.trim();
   const desiredVer = $("#signVersion").value.trim();
+  if (desiredBundle && !/^[A-Za-z0-9.-]+$/.test(desiredBundle)) return showErr("Bundle ID chỉ gồm chữ không dấu, số, dấu chấm và gạch ngang.");
+  if (desiredVer && !/^[0-9]+(\.[0-9]+)*$/.test(desiredVer)) return showErr("Phiên bản chỉ gồm số và dấu chấm (VD: 1.2.3).");
   if (manual){
     const p12 = $("#p12File").files[0], mp = $("#mpFile").files[0], pw = $("#certPw").value;
     if(!p12 || !mp) return showErr("Chọn đủ file .p12 và .mobileprovision.");
@@ -831,8 +989,14 @@ $("#dnsModalOk").addEventListener("click", closeDnsModal);
 dnsModal.addEventListener("click", e => { if (e.target === dnsModal) closeDnsModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !dnsModal.classList.contains("hide")) closeDnsModal(); });
 $("#copyStkBtn").addEventListener("click", async () => {
-  const stk = "99936496388";
-  try{ await navigator.clipboard.writeText(stk); showOk("Đã copy STK: " + stk); }
+  const stk = "99936496388", btn = $("#copyStkBtn");
+  const copied = () => {
+    btn.textContent = "Đã copy ✓";
+    btn.style.color = "#4ade80";
+    btn.style.borderColor = "#264b34";
+    setTimeout(() => { btn.textContent = "Copy STK"; btn.style.color = ""; btn.style.borderColor = ""; }, 2000);
+  };
+  try{ await navigator.clipboard.writeText(stk); showOk("Đã copy STK: " + stk); copied(); }
   catch(e){ prompt("Copy số tài khoản:", stk); showOk("STK: " + stk); }
 });
 document.querySelectorAll('a[href="#donateCard"]').forEach(a => a.addEventListener("click", () => { $("#donateDetails").open = true; }));
