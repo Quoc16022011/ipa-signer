@@ -1,0 +1,37 @@
+name: Refresh certs
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CERT_REPO: Quoc16022011/ipa-signer-certs
+      CERT_REPO_TOKEN: ${{ secrets.CERT_REPO_TOKEN }}
+      IPA_SIGNER: http://127.0.0.1:8787
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Pull cert bundle
+        run: python tools/certs_bundle.py pull
+      - name: Fetch new certs from public sources
+        run: |
+          python server.py --host 127.0.0.1 --port 8787 &
+          SRV=$!
+          sleep 5
+          python tools/auto_fetch_certs.py || true
+          kill $SRV
+      - name: Push cert bundle
+        run: python tools/certs_bundle.py push
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        if: env.RENDER_DEPLOY_HOOK != ''
+        run: curl -fsS -m 60 "$RENDER_DEPLOY_HOOK"
