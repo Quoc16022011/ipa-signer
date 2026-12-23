@@ -100,6 +100,37 @@ input,select{width:100%;background:#0f0f0f;color:var(--txt);border:1px solid var
 input:focus,select:focus{outline:none;border-color:#fff}
 input[readonly]{color:var(--mut)}
 select#signCert{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+
+/* cert picker (custom, over hidden #signCert) */
+#certPicker{position:relative;margin:6px 0}
+.cp-trigger{width:100%;display:flex;align-items:center;gap:9px;background:#0f0f0f;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;color:var(--txt);font-family:inherit;font-size:13.5px;text-align:left;cursor:pointer;transition:border-color .18s var(--ease)}
+.cp-trigger:hover,.cp-trigger[aria-expanded="true"]{border-color:#fff}
+.cp-dot{width:8px;height:8px;border-radius:99px;flex:none;background:#858585}
+.cp-dot.ok{background:#4ade80}.cp-dot.warn{background:#fbbf24}
+.cp-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.cp-meta{color:var(--mut);font-size:12px;white-space:nowrap;flex:none}
+.cp-hint{color:var(--dim);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;flex:none}
+.cp-chev{flex:none;width:16px;height:16px;color:var(--mut);transition:transform .2s var(--ease)}
+.cp-trigger[aria-expanded="true"] .cp-chev{transform:rotate(180deg)}
+.cp-panel{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:0 18px 50px rgba(0,0,0,.65);overflow:hidden}
+.cp-filters{display:flex;gap:6px;padding:9px 9px 3px;flex-wrap:wrap}
+.cp-pill{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:3px 10px;font-size:11.5px;font-family:inherit;cursor:pointer;transition:border-color .18s var(--ease),color .18s var(--ease),background .18s var(--ease)}
+.cp-pill:hover{border-color:#555;color:var(--txt)}
+.cp-pill.on{background:#fff;border-color:#fff;color:#000;font-weight:700}
+.cp-list{max-height:280px;overflow-y:auto;padding:6px 9px 9px}
+.cp-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid transparent;border-radius:10px;cursor:pointer;transition:background .15s var(--ease),border-color .15s var(--ease)}
+.cp-row:hover{background:var(--raised)}
+.cp-row.sel{border-color:#fff;background:var(--raised)}
+.cp-row.sel .cp-dot.ok{box-shadow:0 0 0 2px #4ade8033}
+.cp-row .cp-main{min-width:0;flex:1}
+.cp-row .cp-t1{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.cp-row .cp-t1 span.cp-cn{overflow:hidden;text-overflow:ellipsis}
+.cp-row .cp-t2{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cp-badge{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);flex:none}
+.cp-badge.ok{color:#4ade80;border-color:#264b34}
+.cp-badge.warn{color:#fbbf24;border-color:#4d3a19}
+.cp-empty{padding:14px 10px;color:var(--dim);font-size:12.5px;text-align:center}
+@media(max-width:480px){.cp-hint{display:none}.cp-trigger{min-height:44px}}
 input[type=file]{padding:8px;font-size:13px;color:var(--mut)}
 label{font-size:12px;color:var(--mut);display:block;margin-top:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -407,7 +438,24 @@ details.faq-item[open]>summary{margin-bottom:0}
     </div>
 
     <div id="existingBox">
-      <select id="signCert"></select>
+      <div id="certPicker" class="hide">
+        <button type="button" class="cp-trigger" id="cpTrigger" aria-expanded="false" aria-controls="cpPanel">
+          <span class="cp-dot" id="cpDot"></span>
+          <span class="cp-name" id="cpName">Chưa có chứng chỉ</span>
+          <span class="cp-meta" id="cpMeta"></span>
+          <span class="cp-hint" id="cpHint"></span>
+          <svg class="cp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="cp-panel hide" id="cpPanel">
+          <div class="cp-filters" id="cpFilters" role="group" aria-label="Lọc chứng chỉ">
+            <button type="button" class="cp-pill on" data-cp-filter="all">Tất cả</button>
+            <button type="button" class="cp-pill" data-cp-filter="active">Hoạt động</button>
+            <button type="button" class="cp-pill" data-cp-filter="dns">Cần DNS</button>
+          </div>
+          <div class="cp-list" id="cpList"></div>
+        </div>
+      </div>
+      <select id="signCert" class="hide"></select>
     </div>
 
     <div id="manualBox" class="hide">
@@ -737,29 +785,97 @@ function renderSign(){
     : `<option value="">(chưa có chứng chỉ nào)</option>`;
   if (prev && usable.some(c => c.id === prev)) $("#signCert").value = prev;
   syncBundle();
+  renderCertPicker();
 }
 function syncBundle(){
   const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
   const c = CERTS.find(x => x.id === $("#signCert").value);
   const a = APPS.find(x => x.id === SEL_APP);
   const inp = $("#signBundle"), hint = $("#bundleHint");
-  if (!manual && c && c.fixed_bundle_id){
-    inp.value = c.fixed_bundle_id; inp.readOnly = true; inp.placeholder = "";
-    hint.innerHTML = `Profile này <b>cố định</b> Bundle ID <b>${esc(c.fixed_bundle_id)}</b> (Apple giữ nguyên) — không đổi được trên máy.`;
+  const fixed = !manual && c && c.fixed_bundle_id;
+  inp.readOnly = false;
+  inp.placeholder = "vd: com.tenban.myapp";
+  const def = fixed ? c.fixed_bundle_id : (a ? a.bundle_id : "");
+  if (LAST_BUNDLE_APP !== SEL_APP || !inp.value) inp.value = def;
+  if (fixed){
+    hint.innerHTML = `Profile này gốc <b>cố định</b> Bundle ID <b>${esc(c.fixed_bundle_id)}</b> — sửa được, nhưng khác AppID gốc thì iPhone có thể không cài được.`;
   } else {
-    inp.readOnly = false;
-    inp.placeholder = "vd: com.tenban.myapp";
-    if (LAST_BUNDLE_APP !== SEL_APP || !inp.value || inp.dataset.locked === "1"){
-      inp.value = a ? a.bundle_id : "";
-    }
     hint.textContent = manual
       ? "Chứng chỉ tự nhập: đặt Bundle ID khớp AppID trong profile (wildcard thì đặt gì cũng được)."
       : "Profile wildcard: có thể đặt Bundle ID bất kỳ (nên bắt đầu bằng Team ID của profile).";
   }
-  inp.dataset.locked = inp.readOnly ? "1" : "";
   LAST_BUNDLE_APP = SEL_APP;
 }
 $("#signCert").addEventListener("change", syncBundle);
+
+/* ---------- custom cert picker (mirrors hidden #signCert) ---------- */
+let CP_FILTER = "all";
+const cpState = c => c.revoked === false ? "ok" : c.revoked === true ? "warn" : "unknown";
+const cpLabel = c => c.revoked === false ? "Hoạt động" : c.revoked === true ? "Cần DNS" : "Chưa rõ";
+const cpKind  = c => c.fixed_bundle_id ? "Cố định: " + c.fixed_bundle_id : "Wildcard";
+function cpClose(){
+  $("#cpPanel").classList.add("hide");
+  $("#cpTrigger").setAttribute("aria-expanded", "false");
+}
+function renderCertPicker(){
+  const usable = CERTS.filter(c => !isExpired(c));
+  const sel = $("#signCert").value;
+  const picked = usable.find(c => c.id === sel) || usable[0] || null;
+  $("#certPicker").classList.toggle("hide", !usable.length);
+  if (!picked){
+    $("#cpDot").className = "cp-dot";
+    $("#cpName").textContent = "Chưa có chứng chỉ";
+    $("#cpMeta").textContent = ""; $("#cpHint").textContent = "";
+    $("#cpList").innerHTML = `<div class="cp-empty">Chưa có chứng chỉ nào còn hạn.</div>`;
+    return;
+  }
+  $("#cpDot").className = "cp-dot " + cpState(picked);
+  $("#cpName").textContent = shortCert(picked.cert_cn || picked.name);
+  const exp = fmtDate(picked.profile_expires || picked.cert_expires);
+  $("#cpMeta").textContent = exp ? "HSD " + exp : "";
+  $("#cpHint").textContent = cpKind(picked);
+  const shown = usable
+    .filter(c => CP_FILTER === "active" ? c.revoked === false : CP_FILTER === "dns" ? c.revoked === true : true)
+    .sort((a, b) => certRank(a) - certRank(b)
+      || (Date.parse(b.uploaded_at) || 0) - (Date.parse(a.uploaded_at) || 0)
+      || (Date.parse(b.cert_expires) || 0) - (Date.parse(a.cert_expires) || 0));
+  $("#cpList").innerHTML = shown.length ? shown.map(c => {
+    const st = cpState(c);
+    const e = fmtDate(c.profile_expires || c.cert_expires);
+    const hint = [cpKind(c), c.profile_name].filter(Boolean).map(esc).join(" · ");
+    return `<div class="cp-row${c.id === picked.id ? " sel" : ""}" data-cert-id="${c.id}" role="option" aria-selected="${c.id === picked.id}">
+      <span class="cp-dot ${st}"></span>
+      <div class="cp-main">
+        <div class="cp-t1"><span class="cp-cn">${esc(shortCert(c.cert_cn || c.name))}</span> <span class="cp-badge ${st}">${cpLabel(c)}</span></div>
+        <div class="cp-t2">${e ? "Hết hạn " + e : "Không rõ hạn"}${hint ? " · " + hint : ""}</div>
+      </div>
+    </div>`;
+  }).join("") : `<div class="cp-empty">Không có chứng chỉ nào trong mục này.</div>`;
+}
+$("#cpTrigger").addEventListener("click", () => {
+  const open = $("#cpPanel").classList.toggle("hide");
+  $("#cpTrigger").setAttribute("aria-expanded", String(!open));
+  if (!open) renderCertPicker();
+});
+$("#cpFilters").addEventListener("click", e => {
+  const b = e.target.closest("[data-cp-filter]");
+  if (!b) return;
+  CP_FILTER = b.dataset.cpFilter;
+  document.querySelectorAll("[data-cp-filter]").forEach(x => x.classList.toggle("on", x === b));
+  renderCertPicker();
+});
+$("#cpList").addEventListener("click", e => {
+  const row = e.target.closest("[data-cert-id]");
+  if (!row) return;
+  const s = $("#signCert");
+  s.value = row.dataset.certId;
+  s.dispatchEvent(new Event("change"));
+  cpClose();
+  renderCertPicker();
+});
+document.addEventListener("click", e => { if (!$("#certPicker").contains(e.target)) cpClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cpClose(); });
+
 document.querySelectorAll('input[name="certmode"]').forEach(r => r.addEventListener("change", () => {
   const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
   $("#existingBox").classList.toggle("hide", manual);
