@@ -434,7 +434,7 @@ def ocsp_check(meta: dict) -> dict:
         exp = datetime.fromisoformat((meta.get("cert", {}).get("not_after") or "").replace("Z", "+00:00"))
         if exp.tzinfo is None: exp = exp.replace(tzinfo=timezone.utc)
         if exp < now:
-            return {**out, "detail": f"hết hạn {exp:%Y-%m-%d}"}
+            return {**out, "detail": f"Hết hạn {exp:%d/%m/%Y}"}
         pw = dec_pw(meta["password_enc"])
         _, cert, _ = load_p12((CERTS_DIR / meta["id"] / "cert.p12").read_bytes(), pw)
         ocsp_url = ca_url = ""
@@ -455,7 +455,7 @@ def ocsp_check(meta: dict) -> dict:
         st = resp.certificate_status.name
         if st == "REVOKED":
             when = getattr(resp, "revocation_time_utc", None) or getattr(resp, "revocation_time", None)
-            return {**out, "revoked": True, "detail": f"thu hồi {when:%Y-%m-%d}" if when else "đã thu hồi"}
+            return {**out, "revoked": True, "detail": f"Thu hồi {when:%d/%m/%Y}" if when else "Đã thu hồi"}
         if st == "GOOD":
             return {**out, "revoked": False}
         return {**out, "detail": st.lower()}
