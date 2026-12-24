@@ -6,7 +6,7 @@
 - No passwords hardcoded. State lives in ./data (git-ignored).
 Run:  python server.py --host 127.0.0.1 --port 8787
 """
-import argparse, hashlib, hmac, html as html_mod, json, logging, logging.handlers, os, re, shutil, ssl, struct, subprocess, sys, threading, time, uuid, zipfile
+import argparse, hashlib, hmac, html as html_mod, json, logging, logging.handlers, os, queue, re, shutil, ssl, struct, subprocess, sys, threading, time, uuid, zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -124,6 +124,9 @@ MAX_CONCURRENT_SIGNS = max(1, int(os.environ.get("MAX_CONCURRENT_SIGNS", "2")))
 MAX_JOBS_KEPT = 100
 SIGN_SEM = threading.Semaphore(MAX_CONCURRENT_SIGNS)
 SIGN_QUEUE: list = []  # jid đang chờ ký; bảo vệ bằng JOBS_LOCK
+# không bao giờ chờ vô hạn: zsign treo hay hàng đợi kẹt đều phải kết thúc bằng lỗi rõ ràng
+SIGN_TIMEOUT = max(30, int(os.environ.get("SIGN_TIMEOUT", "1800")))          # zsign chạy tối đa 30 phút
+SIGN_QUEUE_TIMEOUT = max(10, int(os.environ.get("SIGN_QUEUE_TIMEOUT", "900")))  # chờ slot ký tối đa 15 phút
 ID_RE = re.compile(r"^[0-9a-f]{32}$")
 ICON_MAX = 5 * 1024 * 1024  # 5 MB cho icon app tuỳ chỉnh
 TWEAK_MAX = 100 * 1024 * 1024  # 100 MB cho tweak .dylib/.deb
@@ -707,7 +710,8 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
     try:
         set_job(jid, status="running", progress=3, log=["Đang chờ hàng đợi ký…"])
         log.info("sign %s bắt đầu app=%s cert=%s bundle=%s", jid, app_id, cert_id, bundle_id)
-        SIGN_SEM.acquire()
+        if not SIGN_SEM.acquire(timeout=SIGN_QUEUE_TIMEOUT):
+            raise RuntimeError(f"Máy chủ ký đang bận quá lâu (quá {SIGN_QUEUE_TIMEOUT}s chờ). Thử lại sau ít phút.")
         acquired = True
         with JOBS_LOCK:
             if jid in SIGN_QUEUE: SIGN_QUEUE.remove(jid)
@@ -773,15 +777,37 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 text=True, errors="replace", bufsize=1)
         pct = 5
-        for line in proc.stdout:
-            line = line.rstrip("\n")
-            if password and password in line: line = line.replace(password, "***")
-            pct = job_percent(line, pct)
-            with JOBS_LOCK:
-                JOBS[jid]["log"].append(line)
-                JOBS[jid]["progress"] = pct
-                if len(JOBS[jid]["log"]) > 300: JOBS[jid]["log"] = JOBS[jid]["log"][-300:]
-        rc = proc.wait()
+        out_q: "queue.Queue[str | None]" = queue.Queue()
+
+        def _reader():
+            try:
+                for line in proc.stdout:
+                    out_q.put(line)
+            except Exception:
+                pass
+            finally:
+                out_q.put(None)
+
+        _t = threading.Thread(target=_reader, daemon=True)
+        _t.start()
+        try:
+            while True:
+                line = out_q.get(timeout=SIGN_TIMEOUT)
+                if line is None:
+                    break
+                line = line.rstrip("\n")
+                if password and password in line: line = line.replace(password, "***")
+                pct = job_percent(line, pct)
+                with JOBS_LOCK:
+                    JOBS[jid]["log"].append(line)
+                    JOBS[jid]["progress"] = pct
+                    if len(JOBS[jid]["log"]) > 300: JOBS[jid]["log"] = JOBS[jid]["log"][-300:]
+        except queue.Empty:
+            proc.kill()
+            try: proc.wait(timeout=10)
+            except Exception: pass
+            raise RuntimeError("zsign không phản hồi (hết thời gian chờ đợi đầu ra).")
+        rc = proc.wait(timeout=10)
         if rc != 0 or not out_ipa.exists():
             tail = " ".join(JOBS.get(jid, {}).get("log", [])[-8:])[-400:]
             raise RuntimeError(f"zsign thất bại (mã {rc}). {tail}".strip())
@@ -829,10 +855,8 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         if acquired:
             SIGN_SEM.release()
         # luôn dọn IPA nguồn / cert tạm kể cả khi ký thất bại
-        if cleanup and valid_id(app_id):
-            shutil.rmtree(APPS_DIR / app_id, ignore_errors=True)
-        if ephemeral_cert and valid_id(cert_id):
-            shutil.rmtree(CERTS_DIR / cert_id, ignore_errors=True)
+        # Chỉ dọn work (thư mục tạm) + ephemeral cert
+        # BUG FIX: không xoá APPS_DIR / app_id nữa — IPA nguồn nên tồn tại để các phiên khác upload ký lại
         if icon_id and valid_id(icon_id):
             try: (WORK_DIR / f"icon-{icon_id}.png").unlink()
             except OSError: pass
