@@ -652,7 +652,7 @@ def ocsp_check(meta: dict) -> dict:
         http_req = urllib.request.Request(
             ocsp_url, data=req.public_bytes(serialization.Encoding.DER),
             headers={"Content-Type": "application/ocsp-request", "User-Agent": "ipa-signer"})
-        with urllib.request.urlopen(http_req, timeout=20) as r:
+        with urllib.request.urlopen(http_req, timeout=30) as r:
             resp = ocsp.load_der_ocsp_response(r.read())
         st = resp.certificate_status.name
         if st == "REVOKED":
@@ -683,7 +683,20 @@ def refresh_revocation():
     """Chạy nền lúc khởi động: cập nhật trạng thái thu hồi cho mọi cert."""
     load_revocation()
     for meta in list_meta(CERTS_DIR):
-        res = ocsp_check(meta)
+        # retry tối đa 2 lần nếu OCSP timeout/lỗi mạng
+        res = None
+        for attempt in range(2):
+            res = ocsp_check(meta)
+            if res.get("revoked") is not None:
+                break
+            time.sleep(1)
+        if res is None:
+            res = {"revoked": None, "detail": "lỗi kiểm tra", "checked_at": now_iso()}
+        # Không ghi đè trạng thái đã biết thành None/unknown khi OCSP lỗi/timeout
+        prev = REVOCATION.get(meta["id"]) or {}
+        if prev.get("revoked") is not None and res.get("revoked") is None:
+            # giữ trạng thái cũ, chỉ cập nhật detail nếu có
+            res = {**prev, "checked_at": res.get("checked_at", now_iso())}
         REVOCATION[meta["id"]] = res
         save_revocation()
         print(f"revocation: {meta.get('name', meta['id'])[:40]} -> "
