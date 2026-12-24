@@ -476,7 +476,6 @@ details.faq-item[open]>summary{margin-bottom:0}
 
       <div class="grid2">
         <div><label>Tên app mới (tuỳ chọn)</label><input id="signAppName" maxlength="100" placeholder="Giữ nguyên nếu để trống"></div>
-        <div><label>Phiên bản mới (tuỳ chọn)</label><input id="signVersion" maxlength="30" pattern="[0-9.]*" title="Chỉ số và dấu chấm. VD: 1.2.3" placeholder="Giữ nguyên nếu để trống"></div>
       </div>
 
       <label for="signIcon">Đổi icon app</label>
@@ -932,9 +931,6 @@ $("#signBtn").addEventListener("click", async () => {
   let certId = $("#signCert").value;
   const desiredBundle = $("#signBundle").value.trim();
   const desiredName = $("#signAppName").value.trim();
-  const desiredVer = $("#signVersion").value.trim();
-  if (desiredBundle && !/^[A-Za-z0-9.-]+$/.test(desiredBundle)) return showErr("Bundle ID chỉ gồm chữ không dấu, số, dấu chấm và gạch ngang.");
-  if (desiredVer && !/^[0-9]+(\.[0-9]+)*$/.test(desiredVer)) return showErr("Phiên bản chỉ gồm số và dấu chấm (VD: 1.2.3).");
   if (manual){
     const p12 = $("#p12File").files[0], mp = $("#mpFile").files[0], pw = $("#certPw").value;
     if(!p12 || !mp) return showErr("Chọn đủ file .p12 và .mobileprovision.");
@@ -958,7 +954,7 @@ $("#signBtn").addEventListener("click", async () => {
       iconId = j.iconId || "";
     }catch(e){ $("#signBtn").disabled = false; return showErr(e.message); }
   }
-  const body = {appId: SEL_APP, certId, bundleId: desiredBundle, appName: desiredName, bundleVersion: desiredVer,
+  const body = {appId: SEL_APP, certId, bundleId: desiredBundle, appName: desiredName,
                 cleanup: true, ephemeralCert: manual, iconId, tweakId: TWEAK_ID || undefined,
                 removeExtensions: $("#optRemoveExt").checked, fileSharing: $("#optFileSharing").checked};
   $("#signBtn").disabled = true; $("#signBtn").textContent = "Đang ký…";
