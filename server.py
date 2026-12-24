@@ -1314,7 +1314,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 icon_id = uuid.uuid4().hex
                 WORK_DIR.mkdir(parents=True, exist_ok=True)
                 (WORK_DIR / f"icon-{icon_id}.png").write_bytes(png)
-                return self.send_json(200, {"ok": True, "iconId": icon_id})
+                return self.send_json(200, {"ok": True, "iconId": icon_id, "icon_id": icon_id})
             # upload tweak (.dylib/.deb) tuỳ chọn, dùng 1 lần khi ký
             if method == "POST" and path == "/api/tweaks/upload":
                 if not self.require_auth(): return
