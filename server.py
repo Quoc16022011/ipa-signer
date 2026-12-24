@@ -680,10 +680,9 @@ def save_revocation():
         pass
 
 def refresh_revocation():
-    """Chạy nền lúc khởi động: cập nhật trạng thái thu hồi cho mọi cert."""
+    """Chạy nền lúc khởi động: cập nhật trạng thái thu hồi cho mọi cert (background thread)."""
     load_revocation()
     for meta in list_meta(CERTS_DIR):
-        # retry tối đa 2 lần nếu OCSP timeout/lỗi mạng
         res = None
         for attempt in range(2):
             res = ocsp_check(meta)
@@ -692,10 +691,8 @@ def refresh_revocation():
             time.sleep(1)
         if res is None:
             res = {"revoked": None, "detail": "lỗi kiểm tra", "checked_at": now_iso()}
-        # Không ghi đè trạng thái đã biết thành None/unknown khi OCSP lỗi/timeout
         prev = REVOCATION.get(meta["id"]) or {}
         if prev.get("revoked") is not None and res.get("revoked") is None:
-            # giữ trạng thái cũ, chỉ cập nhật detail nếu có
             res = {**prev, "checked_at": res.get("checked_at", now_iso())}
         REVOCATION[meta["id"]] = res
         save_revocation()
