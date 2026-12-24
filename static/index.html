@@ -377,34 +377,38 @@ details.faq-item[open]>summary{margin-bottom:0}
         <b id="dnsModalTitle">Hướng dẫn cài &amp; dùng DNS</b>
         <button class="modal-close" id="dnsModalClose" type="button" aria-label="Đóng">×</button>
       </div>
-      <div class="modal-body">
-        <div class="tip-box">
-          💡 <strong>Lưu ý chọn chứng chỉ & DNS:</strong> DNS chống thu hồi <strong>chỉ dành cho các chứng chỉ free trên web</strong>. Nếu bạn dùng <strong>chứng chỉ tự mua</strong> thì không cần cài DNS. Với cert free trên web, những cert còn nhãn <strong>Hoạt động</strong> có thể dùng thẳng <strong>không cần DNS</strong> cho đến khi bị Apple thu hồi — hãy ưu tiên dùng chúng trước, nhưng vẫn nên cài sẵn DNS để khi bị thu hồi app vẫn mở được bình thường.
-        </div>
-        <ol class="guide-steps">
-          <li>Mở bằng <b>Safari</b>, bấm <b>Tải DNS</b> → <b>Cho phép</b>.</li>
-          <li>Vào <b>Cài đặt → Hồ sơ đã tải về → Cài đặt</b>.</li>
-          <li>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, kiểm tra <b>đã chọn đúng tên hồ sơ DNS</b> vừa tải (không để chế độ Tự động, phải chọn thủ công đúng tên hồ sơ DNS).</li>
-          <li>Quay lại ký/cài IPA, vào <b>VPN &amp; Quản lý thiết bị → Tin cậy</b> cert. Nếu iOS mới yêu cầu <b>khởi động lại</b> sau khi tin cậy thì làm theo.</li>
-        </ol>
-        <div class="warn-box">
-          <div class="wt">⚠️ CẢNH BÁO QUAN TRỌNG</div>
-          <div>Không bật <b>VPN</b> và không <b>TẮT NGUỒN</b> khi đang dùng DNS — có thể gây lỗi mạng/DNS.</div>
-          <ul>
-            <li>Giữ mạng ổn định.</li>
-            <li>Không tự đổi DNS.</li>
-            <li>Không dùng VPN/ẩn IP.</li>
-          </ul>
-        </div>
-        <div class="tip-box">
-          <div class="wt">🔧 Cài IPA bị lỗi?</div>
-          <div>iOS báo <b class="err-msg">"Không thể cài đặt ứng dụng"</b> hay <b class="err-msg">"Không thể xác minh tính toàn vẹn"</b>: có thể do DNS chưa đúng/chưa bật, hoặc trước đó máy đã cài IPA bằng cert này và bị Apple thu hồi hẳn trên máy nên không cài lại được bằng cert cũ. Thử:</div>
-          <ol>
-            <li>Kiểm tra lại DNS đã chọn đúng tên và đang bật (tắt VPN/proxy).</li>
-            <li>Nếu lỡ khởi động lại máy hoặc bật VPN, hãy ký và <b>cài lại IPA bằng một cert khác</b> với cert đã cài trước đó.</li>
-          </ol>
-        </div>
-      </div>
+       <div class="modal-body">
+         <div class="tip-box" style="border-left:1px solid #303030">
+           <div class="wt" style="font-size:11px;letter-spacing:.5px;opacity:.7">KHI NÀO CẦN DNS?</div>
+           <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+             <div style="display:flex;gap:8px;align-items:baseline"><span style="color:#6b7280">•</span><div><b>Cert tự mua:</b> Không cần cài DNS.</div></div>
+             <div style="display:flex;gap:8px;align-items:baseline"><span style="color:#6b7280">•</span><div><b>Cert free (Hoạt động):</b> Dùng thẳng không cần DNS, nhưng nên cài sẵn để giữ app nếu bị thu hồi.</div></div>
+             <div style="display:flex;gap:8px;align-items:baseline"><span style="color:#6b7280">•</span><div><b>Cert free (Cần DNS):</b> Bắt buộc cài và bật đúng hồ sơ DNS.</div></div>
+           </div>
+         </div>
+         <div style="font-size:11px;letter-spacing:.5px;opacity:.7;margin:12px 0 6px">CÁC BƯỚC CÀI ĐẶT</div>
+         <ol class="guide-steps" style="list-style:none;padding:0;margin:0 0 14px">
+           <li style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><span style="flex:0 0 22px;height:22px;border-radius:50%;background:#303030;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">1</span><div>Mở bằng <b>Safari</b>, bấm <b>Tải DNS</b> → <b>Cho phép</b>.</div></li>
+           <li style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><span style="flex:0 0 22px;height:22px;border-radius:50%;background:#303030;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">2</span><div>Vào <b>Cài đặt → Hồ sơ đã tải về → Cài đặt</b>.</div></li>
+           <li style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><span style="flex:0 0 22px;height:22px;border-radius:50%;background:#303030;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">3</span><div>Vào <b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → DNS</b>, chọn thủ công <b>đúng tên hồ sơ DNS</b> vừa tải (không để <i>Tự động</i>).</div></li>
+           <li style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><span style="flex:0 0 22px;height:22px;border-radius:50%;background:#303030;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">4</span><div>Quay lại ký/cài IPA → vào <b>VPN &amp; Quản lý thiết bị → Tin cậy</b> cert. Nếu iOS mới yêu cầu <b>khởi động lại</b> sau khi tin cậy thì làm theo.</div></li>
+         </ol>
+         <div class="warn-box">
+           <div class="wt">⚠️ CẢNH BÁO QUAN TRỌNG</div>
+           <div>Không bật <b>VPN</b> và không <b>TẮT NGUỒN</b> khi đang dùng DNS — có thể gây lỗi mạng/DNS.</div>
+           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:12px;opacity:.85">
+             <span>Giữ mạng ổn định</span>·<span>Không tự đổi DNS</span>·<span>Không dùng VPN/ẩn IP</span>
+           </div>
+         </div>
+         <div class="tip-box">
+           <div class="wt">🔧 Cài IPA bị lỗi?</div>
+           <div>iOS báo <b class="err-msg">"Không thể cài đặt ứng dụng"</b> / <b class="err-msg">"Không thể xác minh tính toàn vẹn"</b> — có thể do DNS chưa đúng/chưa bật, hoặc cert này đã bị Apple thu hồi hẳn trên máy từ lần cài trước.</div>
+           <ol style="margin-top:6px">
+             <li>Kiểm tra lại DNS đã chọn đúng tên và đang bật (tắt VPN/proxy).</li>
+             <li>Nếu lỡ khởi động lại máy hoặc bật VPN, hãy ký và <b>cài lại IPA bằng một cert khác</b>.</li>
+           </ol>
+         </div>
+       </div>
       <div class="actions modal-foot">
         <a class="btn primary" href="/dns.mobileconfig">Tải DNS</a>
         <button class="btn ghost" id="dnsModalOk" type="button">Đã hiểu</button>
