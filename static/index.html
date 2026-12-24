@@ -298,15 +298,23 @@ input[type=checkbox]{width:auto;min-height:0;margin:0;padding:0;flex:none;accent
 .cert-row .m{font-size:11.5px;line-height:1.5}
 .cert-empty{color:var(--mut);font-size:13px;padding:4px 0 8px}
 
-/* 2. hairline FAQ */
+/* 2. FAQ */
 .faq-block{display:flex;flex-direction:column}
 .faq-label{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 2px;margin:0 0 6px}
-.faq-item{border:0;border-bottom:1px solid #222;border-radius:0;background:transparent}
-.faq-item>summary{padding:14px 2px;font-size:14px;font-weight:600;gap:12px}
-.faq-item>summary:hover{color:#fff}
-details.faq-item[open]>summary{margin-bottom:0}
-.faq-body{margin:0;padding:0 2px 14px;color:var(--mut);font-size:13px;line-height:1.65}
+.faq-card{background:var(--card,#111113);border:1px solid #222;border-radius:14px;overflow:hidden}
+details.acc.faq-item{border:none;border-bottom:1px solid rgba(255,255,255,0.06);background:transparent;margin:0;transition:background .2s}
+details.acc.faq-item:last-child{border-bottom:none}
+details.acc.faq-item>summary{padding:14px 18px;font-size:14px;font-weight:600;line-height:1.45;gap:12px}
+details.acc.faq-item>summary:hover{background:rgba(255,255,255,0.03)}
+details.acc.faq-item[open]>summary{background:rgba(255,255,255,0.02)}
+.faq-body{padding:0 18px 15px;font-size:13px;line-height:1.65;color:var(--mut)}
 .faq-body b{color:var(--txt)}
+details.acc.faq-item>summary::after{width:18px;height:18px;transition:transform .25s ease}
+details.acc.faq-item[open]>summary::after{transform:rotate(180deg)}
+@media (max-width:600px){
+  details.acc.faq-item>summary{padding:13px 14px}
+  .faq-body{padding:0 14px 14px}
+}
 
 /* 3. donate footer card */
 #donateCard{scroll-margin-top:20px}
@@ -561,27 +569,33 @@ details.faq-item[open]>summary{margin-bottom:0}
 
   <!-- 2. FAQ -->
   <section class="faq-block" aria-labelledby="faqLabel">
-    <div class="faq-label" id="faqLabel">Câu hỏi thường gặp</div>
-    <details class="acc faq-item">
-      <summary>Bật Chế độ nhà phát triển</summary>
-      <p class="faq-body"><b>Cài đặt → Quyền riêng tư &amp; Bảo mật → Chế độ nhà phát triển</b>, bật lên rồi khởi động lại máy nếu iOS yêu cầu.</p>
-    </details>
-    <details class="acc faq-item">
-      <summary>Tin cậy chứng chỉ</summary>
-      <p class="faq-body"><b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị</b> → chọn chứng chỉ → <b>Tin cậy</b>. Cert doanh nghiệp còn phải bật trong <b>Cài đặt → Cài đặt chung → Giới thiệu → Cài đặt chứng chỉ doanh nghiệp</b>.</p>
-    </details>
-    <details class="acc faq-item">
-      <summary>“Không thể xác minh tính toàn vẹn”</summary>
-      <p class="faq-body">DNS chưa đúng/chưa bật, hoặc cert đã bị thu hồi. Kiểm tra DNS (không bật VPN) rồi thử ký lại bằng cert khác.</p>
-    </details>
-    <details class="acc faq-item">
-      <summary>“Không thể cài đặt ứng dụng”</summary>
-      <p class="faq-body">Thường do cert free bị thu hồi, hết hạn, hoặc app có PlugIns lỗi. Thử cert khác và bật <b>“Xoá Extensions / PlugIns”</b>.</p>
-    </details>
-    <details class="acc faq-item">
-      <summary>Luôn mở bằng Safari</summary>
-      <p class="faq-body">Trên iPhone, hãy mở link cài bằng <b>Safari</b> (không dùng trình duyệt trong Discord/Telegram/Facebook…).</p>
-    </details>
+    <div class="faq-label" id="faqLabel">CÂU HỎI THƯỜNG GẶP</div>
+    <div class="faq-card">
+      <details class="acc faq-item">
+        <summary>Cert free, cert tự mua và DNS khác nhau thế nào?</summary>
+        <p class="faq-body">DNS chống thu hồi chỉ dành cho <b>cert free trên web</b>. Nếu dùng <b>cert tự mua</b> (hoặc mục “Chứng chỉ tự nhập”) thì không cần cài DNS. Cert free còn nhãn <b>Hoạt động</b> dùng thẳng được tới khi Apple thu hồi, nhưng vẫn nên cài sẵn DNS để khi bị thu hồi app không bị văng.</p>
+      </details>
+      <details class="acc faq-item">
+        <summary>Bật Chế độ nhà phát triển</summary>
+        <p class="faq-body"><b>Cài đặt → Quyền riêng tư &amp; Bảo mật → Chế độ nhà phát triển</b>, bật lên rồi khởi động lại máy nếu iOS yêu cầu.</p>
+      </details>
+      <details class="acc faq-item">
+        <summary>Tin cậy chứng chỉ</summary>
+        <p class="faq-body"><b>Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị</b> → chọn chứng chỉ → <b>Tin cậy</b>. Cert doanh nghiệp có thể cần bật thêm trong <b>Cài đặt → Cài đặt chung → Giới thiệu → Cài đặt chứng chỉ doanh nghiệp</b>.</p>
+      </details>
+      <details class="acc faq-item">
+        <summary>“Không thể xác minh tính toàn vẹn”</summary>
+        <p class="faq-body">Thường do DNS chưa bật/chưa đúng hoặc cert đã bị thu hồi. Hãy kiểm tra lại DNS (không bật VPN cùng lúc) hoặc thử ký lại bằng cert khác.</p>
+      </details>
+      <details class="acc faq-item">
+        <summary>“Không thể cài đặt ứng dụng”</summary>
+        <p class="faq-body">Thường do cert hết hạn, bị thu hồi, trùng/sai Bundle ID hoặc app có PlugIns lỗi. Hãy thử cert khác, đổi Bundle ID hoặc bật <b>“Xoá Extensions / PlugIns”</b>.</p>
+      </details>
+      <details class="acc faq-item">
+        <summary>Luôn mở bằng Safari</summary>
+        <p class="faq-body">Trên iPhone, hãy mở link cài bằng <b>Safari</b> — không dùng trình duyệt nhúng trong Discord, Telegram, Facebook… vì rất hay lỗi tải.</p>
+      </details>
+    </div>
   </section>
 
   <!-- 3. DONATE -->
@@ -985,6 +999,7 @@ $("#signBtn").addEventListener("click", async () => {
       const fd = new FormData(); fd.append("icon", ICON_FILE);
       const j = await uploadTo("/api/icons/upload", fd);
       iconId = j.iconId || j.icon_id || "";
+      if (!iconId) throw new Error("Tải icon thất bại: server không trả iconId.");
       $("#signBtn").disabled = false;
     }catch(e){ $("#signBtn").disabled = false; return showErr(e.message); }
   }
