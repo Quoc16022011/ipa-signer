@@ -433,6 +433,11 @@ details.faq-item[open]>summary{margin-bottom:0}
   <div id="signCard" class="card hide">
     <div class="sec-title"><span class="num">2</span>Ký IPA</div>
 
+    <div class="seg">
+      <label id="modeExisting" class="on"><input type="radio" name="certmode" value="existing" checked> Chứng chỉ có sẵn</label>
+      <label id="modeManual"><input type="radio" name="certmode" value="manual"> Chứng chỉ tự nhập</label>
+    </div>
+
     <div id="existingBox">
       <div id="certPicker" class="hide">
         <button type="button" class="cp-trigger" id="cpTrigger" aria-expanded="false" aria-controls="cpPanel">
@@ -454,6 +459,15 @@ details.faq-item[open]>summary{margin-bottom:0}
       <select id="signCert" class="hide"></select>
     </div>
 
+    <div id="manualBox" class="hide">
+      <label>Tên gọi (không bắt buộc)</label><input id="certName" maxlength="80" placeholder="Ví dụ: cert của tôi">
+      <div class="grid2">
+        <div><label>File .p12</label><input type="file" id="p12File" accept=".p12"></div>
+        <div><label>File .mobileprovision</label><input type="file" id="mpFile" accept=".mobileprovision,.provisionprofile"></div>
+      </div>
+      <label>Mật khẩu .p12</label><input id="certPw" type="password" maxlength="200" autocomplete="current-password" placeholder="Mật khẩu của file .p12">
+      <div class="hint">Cert tự nhập chỉ dùng để ký 1 lần và tự xoá khỏi máy chủ ngay sau khi ký (kể cả khi ký lỗi).</div>
+    </div>
 
     <label>Bundle ID sau ký (tuỳ chọn)</label><input id="signBundle" maxlength="255" pattern="[A-Za-z0-9.-]*" title="Chỉ chữ không dấu, số, dấu chấm và gạch ngang. VD: com.ten.app" autocomplete="off" spellcheck="false">
     <div class="hint" id="bundleHint"></div>
@@ -774,13 +788,18 @@ function renderSign(){
   renderCertPicker();
 }
 function syncBundle(){
+  const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
   const c = CERTS.find(x => x.id === $("#signCert").value);
   const a = APPS.find(x => x.id === SEL_APP);
   const inp = $("#signBundle"), hint = $("#bundleHint");
   inp.readOnly = false;
   inp.value = a ? a.bundle_id : "";
   inp.placeholder = "vd: com.tenban.myapp";
-  hint.textContent = "Profile wildcard: có thể đặt Bundle ID bất kỳ.";
+  if (manual){
+    hint.textContent = "Chứng chỉ tự nhập: đặt Bundle ID khớp AppID trong profile (wildcard thì đặt gì cũng được)."
+  } else {
+    hint.textContent = "Profile wildcard: có thể đặt Bundle ID bất kỳ.";
+  }
   LAST_BUNDLE_APP = SEL_APP;
 }
 $("#signCert").addEventListener("change", syncBundle);
@@ -853,6 +872,15 @@ $("#cpList").addEventListener("click", e => {
 document.addEventListener("click", e => { if (!$("#certPicker").contains(e.target)) cpClose(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") cpClose(); });
 
+document.querySelectorAll('input[name="certmode"]').forEach(r => r.addEventListener("change", () => {
+  const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
+  $("#existingBox").classList.toggle("hide", manual);
+  $("#manualBox").classList.toggle("hide", !manual);
+  $("#modeExisting").classList.toggle("on", !manual);
+  $("#modeManual").classList.toggle("on", manual);
+  syncBundle();
+}));
+
 /* ---------- icon app tuỳ chỉnh ---------- */
 let ICON_FILE = null, ICON_URL = null;
 const ICON_MAX = 5 * 1024 * 1024;
@@ -900,9 +928,23 @@ function signStep(p){
 
 $("#signBtn").addEventListener("click", async () => {
   hideMsgs();
+  const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
   let certId = $("#signCert").value;
   const desiredBundle = $("#signBundle").value.trim();
   const desiredName = $("#signAppName").value.trim();
+  if (manual){
+    const p12 = $("#p12File").files[0], mp = $("#mpFile").files[0], pw = $("#certPw").value;
+    if(!p12 || !mp) return showErr("Chọn đủ file .p12 và .mobileprovision.");
+    if(!pw) return showErr("Nhập mật khẩu .p12.");
+    $("#signBtn").disabled = true;
+    try{
+      const fd = new FormData(); fd.append("p12", p12); fd.append("mobileprovision", mp);
+      fd.append("password", pw); fd.append("name", $("#certName").value);
+      const j = await uploadTo("/api/certs/upload", fd);
+      certId = j.cert.id;
+      $("#certPw").value=""; $("#p12File").value=""; $("#mpFile").value="";
+    }catch(e){ $("#signBtn").disabled = false; return showErr(e.message); }
+  }
   if (!certId) return showErr("Chọn chứng chỉ.");
   let iconId = "";
   if (ICON_FILE){
@@ -914,7 +956,7 @@ $("#signBtn").addEventListener("click", async () => {
     }catch(e){ $("#signBtn").disabled = false; return showErr(e.message); }
   }
   const body = {appId: SEL_APP, certId, bundleId: desiredBundle, appName: desiredName,
-                cleanup: true, iconId, tweakId: TWEAK_ID || undefined,
+                cleanup: true, ephemeralCert: manual, iconId, tweakId: TWEAK_ID || undefined,
                 removeExtensions: $("#optRemoveExt").checked, fileSharing: $("#optFileSharing").checked};
   $("#signBtn").disabled = true; $("#signBtn").textContent = "Đang ký…";
   $("#logDetails").open = false; $("#signLog").textContent = "";
