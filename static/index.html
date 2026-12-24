@@ -1043,6 +1043,11 @@ $("#signBtn").addEventListener("click", async () => {
           $("#tweakHint").textContent = "Tuỳ chọn, tối đa 100 MB. Tweak được nhúng vào app trước khi ký.";
           $("#signState").textContent = "Ký xong";
           showOk("Ký thành công.");
+          try { new Audio("data:audio/wav;base64,UklGRlQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQwAAAAA//8AAP//AAD//wAA//8AAP//").play(); } catch(e){}
+          if (document.hidden && "Notification" in window){
+            if (Notification.permission === "granted") new Notification("Ký IPA xong", {body: "Bản ký sẵn sàng để cài đặt.", icon: "/donate-qr.jpg"});
+            else if (Notification.permission !== "denied") Notification.requestPermission();
+          }
           const res = job.result || {};
           showInstall(res);
           saveHistory({title: res.title || "", bundle_id: res.bundle_id || "", cert_cn: res.cert_cn || "", cert_id: res.cert_id || "", at: new Date().toISOString()});
