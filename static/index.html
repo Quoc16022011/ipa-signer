@@ -8,8 +8,9 @@
 <style>
 :root{
   color-scheme:dark;
-  --bg:#080808; --card:#141414; --raised:#1b1b1b; --line:#303030;
+  --bg:#090909; --card:#141414; --raised:#1b1b1b; --line:#303030;
   --txt:#fff; --mut:#a3a3a3; --dim:#6b6b6b;
+  --accent:#7dd3fc;  /* xanh dịu khớp hộp lưu ý trong modal DNS */
   --r:16px; --r-sm:10px;
   --ease:cubic-bezier(.2,.6,.2,1);
 }
@@ -317,8 +318,41 @@ details.acc.faq-item[open]>summary::after{transform:rotate(180deg)}
   .faq-body{padding:0 14px 14px}
 }
 
-/* 3. donate footer card */
-#donateCard{scroll-margin-top:20px}
+/* ===== Micro-interactions (GPU-only: transform + opacity) ===== */
+@keyframes modalFade{from{opacity:0}to{opacity:1}}
+@keyframes modalPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes revealDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes softPulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+.modal-bg{animation:modalFade 160ms var(--ease)}
+.modal{animation:modalPop 220ms var(--ease)}
+
+details.acc.faq-item[open] > .faq-body,
+.donate-block details[open] > .donate-body{animation:revealDown 200ms var(--ease)}
+
+.stat.ok i,.cp-dot.ok{animation:softPulse 2.4s ease-in-out infinite}
+
+.drop:hover .ic-arrow,.drop.over .ic-arrow{transform:translateY(-3px);transition:transform .2s var(--ease)}
+
+@media (hover:hover){
+  .btn.primary:hover,.btn.dns:hover,.btn.ghost:hover{transform:translateY(-1px)}
+  .btn:active{transform:scale(.98)}
+}
+
+#certList .card{transition:border-color .18s var(--ease),background .18s var(--ease)}
+
+@media (prefers-reduced-motion:reduce){
+  .modal-bg,.modal,details.acc.faq-item[open] > .faq-body,.donate-block details[open] > .donate-body,.stat.ok i,.cp-dot.ok{animation:none}
+  .drop:hover .ic-arrow,.drop.over .ic-arrow{transform:none}
+  .btn.primary:hover,.btn.dns:hover,.btn.ghost:hover{transform:none}
+  .btn:active{transform:none}
+  #certList .card{transition:none}
+}
+
+/* dns tip bar link hover */
+.dns-tip-bar a:hover{color:#fff;text-decoration:none}
+
+
 .donate-block{border:1px dashed #3a3a3a;border-radius:20px;background:linear-gradient(180deg,#121212 0%,#0b0b0b 100%);overflow:hidden}
 .donate-block>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:15px 18px;font-size:13.5px;font-weight:600;color:var(--txt)}
 .donate-block>details>summary::-webkit-details-marker{display:none}
