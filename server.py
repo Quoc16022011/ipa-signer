@@ -40,11 +40,13 @@ def setup_logging():
 
 
 def purge_signed():
+    removed = False
     cutoff = time.time() - SIGNED_TTL
     for d in SIGNED_DIR.glob("*"):
         try:
             if d.is_dir() and d.stat().st_mtime < cutoff:
                 shutil.rmtree(d, ignore_errors=True)
+                removed = True
         except OSError:
             pass
     # icon/tweak tải lên mà phiên ký bị bỏ dở (job đã tự xoá trong finally)
@@ -56,6 +58,8 @@ def purge_signed():
                     p.unlink()
             except OSError:
                 pass
+    if removed:
+        bump_meta_cache()
 
 
 CERT_PURGE_EVERY = 6 * 3600  # dọn cert hết hạn/trùng mỗi 6 giờ (và 1 lần lúc khởi động)
@@ -110,6 +114,7 @@ INPUT_DIR = ROOT / "input"
 # ZSIGN native per-OS: env ZSIGN_PATH overrides; Linux/macOS -> zsign, Windows -> zsign.exe
 _ZSIGN_NAME = "zsign.exe" if os.name == "nt" else "zsign"
 ZSIGN = Path(os.environ.get("ZSIGN_PATH", str(ROOT / "tools" / "zsign" / _ZSIGN_NAME)))
+ZSIGN_LEVEL = os.environ.get("ZSIGN_LEVEL", "1")
 def resolve_zsign() -> Path | None:
     if ZSIGN.exists():
         return ZSIGN
@@ -120,7 +125,7 @@ STATIC_IDX = ROOT / "static" / "index.html"
 CONFIG_PATH = DATA / "config.json"
 MASTER_KEY_PATH = DATA / "master.key"
 MAX_BODY = int(os.environ.get("MAX_BODY_MB", "400")) * 1024 * 1024  # default 400 MB upload cap (safe for Render Free)
-MAX_CONCURRENT_SIGNS = max(1, int(os.environ.get("MAX_CONCURRENT_SIGNS", "2")))
+MAX_CONCURRENT_SIGNS = max(1, int(os.environ.get("MAX_CONCURRENT_SIGNS", "4")))
 MAX_JOBS_KEPT = 100
 SIGN_SEM = threading.Semaphore(MAX_CONCURRENT_SIGNS)
 SIGN_QUEUE: list = []  # jid đang chờ ký; bảo vệ bằng JOBS_LOCK
@@ -193,10 +198,39 @@ def now_iso() -> str:
 def valid_id(s: str) -> bool:
     return bool(ID_RE.match(s or ""))
 
+# --- RAM cache nhẹ cho metadata (invalidate khi có ghi/xóa) ---
+_META_VER = 0
+_APPS_CACHE = None
+_CERTS_CACHE = None
+_SIGNED_CACHE = None
+
+def bump_meta_cache():
+    global _META_VER
+    _META_VER += 1
+
+def get_apps_cached():
+    global _APPS_CACHE
+    if _APPS_CACHE is None or _APPS_CACHE[0] != _META_VER:
+        _APPS_CACHE = (_META_VER, list_meta(APPS_DIR))
+    return _APPS_CACHE[1]
+
+def get_certs_cached():
+    global _CERTS_CACHE
+    if _CERTS_CACHE is None or _CERTS_CACHE[0] != _META_VER:
+        _CERTS_CACHE = (_META_VER, list_meta(CERTS_DIR))
+    return _CERTS_CACHE[1]
+
+def get_signed_cached():
+    global _SIGNED_CACHE
+    if _SIGNED_CACHE is None or _SIGNED_CACHE[0] != _META_VER:
+        _SIGNED_CACHE = (_META_VER, list_meta(SIGNED_DIR))
+    return _SIGNED_CACHE[1]
+
 def store_meta(kind_dir: Path, _id: str, meta: dict):
     d = kind_dir / _id
     d.mkdir(parents=True, exist_ok=True)
     (d / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    bump_meta_cache()
 
 def read_meta(kind_dir: Path, _id: str):
     p = kind_dir / _id / "meta.json"
@@ -218,6 +252,7 @@ def delete_entity(kind_dir: Path, _id: str):
     d = kind_dir / _id
     if d.exists():
         shutil.rmtree(d, ignore_errors=True)
+        bump_meta_cache()
         return True
     return False
 
@@ -310,13 +345,12 @@ def parse_ipa(path: Path) -> dict:
         return meta, z
     raise ValueError(err or "IPA không đọc được Info.plist.")
 
-def import_app_bytes(data: bytes, filename: str) -> dict:
-    tmp = WORK_DIR / f"up-{uuid.uuid4().hex}.ipa"
-    tmp.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_bytes(data)
+def import_app_path(src: Path, filename: str) -> dict:
+    # src đã là file IPA/ZIP trên cùng ổ đĩa; tính sha256 trong lúc lưu đã xong,
+    # chỉ còn parse_ipa + move file.
     z = None
     try:
-        meta, z = parse_ipa(tmp)
+        meta, z = parse_ipa(src)
         icon_name = meta.pop("_icon_name", None)
         icon_bytes = None
         if icon_name:
@@ -325,7 +359,11 @@ def import_app_bytes(data: bytes, filename: str) -> dict:
         z.close(); z = None
         store_meta(APPS_DIR, meta["id"], meta)
         dest = APPS_DIR / meta["id"]
-        shutil.copy2(tmp, dest / "app.ipa")
+        dest.mkdir(parents=True, exist_ok=True)
+        try:
+            os.replace(src, dest / "app.ipa")
+        except OSError:
+            shutil.move(str(src), str(dest / "app.ipa"))
         if icon_bytes:
             (dest / "icon.png").write_bytes(icon_bytes)
         return meta
@@ -333,8 +371,15 @@ def import_app_bytes(data: bytes, filename: str) -> dict:
         if z is not None:
             try: z.close()
             except Exception: pass
-        try: tmp.unlink()
+        try:
+            if src.exists(): src.unlink()
         except OSError: pass
+
+def import_app_bytes(data: bytes, filename: str) -> dict:
+    tmp = WORK_DIR / f"up-{uuid.uuid4().hex}.ipa"
+    tmp.parent.mkdir(parents=True, exist_ok=True)
+    tmp.write_bytes(data)
+    return import_app_path(tmp, filename)
 
 # ---------------------------------------------------------------- app icon
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
@@ -764,7 +809,7 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         zt = work / "zsign_tmp"; zt.mkdir(exist_ok=True)
         cmd = [str(zsign_bin), "-k", str(cert_dir / "cert.p12"), "-m", str(cert_dir / "cert.mobileprovision"),
                "-p", password, "-b", bundle_id, "-e", str(ent_path), "-t", str(zt),
-               "-o", str(out_ipa), str(sign_src)]
+               "-o", str(out_ipa), "-z", ZSIGN_LEVEL, str(sign_src)]
         if app_name and app_name.strip():
             cmd[1:1] = ["-n", app_name.strip()]
         if bundle_version and bundle_version.strip():
@@ -790,6 +835,20 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
 
         _t = threading.Thread(target=_reader, daemon=True)
         _t.start()
+        buf = []
+        last_flush = time.time()
+        last_pct = pct
+
+        def _flush_buf():
+            nonlocal buf, last_flush
+            if buf:
+                with JOBS_LOCK:
+                    for l in buf:
+                        JOBS[jid]["log"].append(l)
+                    if len(JOBS[jid]["log"]) > 300: JOBS[jid]["log"] = JOBS[jid]["log"][-300:]
+            buf = []
+            last_flush = time.time()
+
         try:
             while True:
                 line = out_q.get(timeout=SIGN_TIMEOUT)
@@ -797,11 +856,12 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
                     break
                 line = line.rstrip("\n")
                 if password and password in line: line = line.replace(password, "***")
+                buf.append(line)
                 pct = job_percent(line, pct)
-                with JOBS_LOCK:
-                    JOBS[jid]["log"].append(line)
-                    JOBS[jid]["progress"] = pct
-                    if len(JOBS[jid]["log"]) > 300: JOBS[jid]["log"] = JOBS[jid]["log"][-300:]
+                if pct != last_pct or time.time() - last_flush >= 0.15:
+                    _flush_buf()
+                    last_pct = pct
+            _flush_buf()
         except queue.Empty:
             proc.kill()
             try: proc.wait(timeout=10)
@@ -811,31 +871,35 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         if rc != 0 or not out_ipa.exists():
             tail = " ".join(JOBS.get(jid, {}).get("log", [])[-8:])[-400:]
             raise RuntimeError(f"zsign thất bại (mã {rc}). {tail}".strip())
-        # verify + meta
-        signed_meta_src, _z = parse_ipa(out_ipa)
-        icon_name = signed_meta_src.pop("_icon_name", None)
-        icon_bytes = None
-        if icon_name:
-            try: icon_bytes = _z.read(icon_name)
-            except Exception: pass
-        _z.close()
+        # dùng metadata của IPA nguồn (app_meta) — zsign không đổi meta trừ bundle/version/name nếu được truyền
         sid = uuid.uuid4().hex
         dest = SIGNED_DIR / sid; dest.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(out_ipa, dest / "app.ipa")
-        if icon_png or icon_bytes:
-            (dest / "icon.png").write_bytes(icon_png or icon_bytes)
+        file_size = out_ipa.stat().st_size
+        sha = sha256_file(out_ipa)
+        try:
+            os.replace(out_ipa, dest / "app.ipa")
+        except OSError:
+            shutil.move(str(out_ipa), str(dest / "app.ipa"))
+        icon_data = icon_png
+        if icon_data is None:
+            src_icon = app_dir / "icon.png"
+            if src_icon.exists():
+                try: icon_data = src_icon.read_bytes()
+                except Exception: pass
+        if icon_data:
+            (dest / "icon.png").write_bytes(icon_data)
         rec = {
             "id": sid,
-            "title": app_name.strip() if app_name and app_name.strip() else signed_meta_src.get("name"),
-            "bundle_id": signed_meta_src.get("bundle_id", bundle_id),
-            "version": signed_meta_src.get("version", ""),
-            "build": signed_meta_src.get("build", ""),
+            "title": app_name.strip() if app_name and app_name.strip() else app_meta.get("name"),
+            "bundle_id": bundle_id or app_meta.get("bundle_id", ""),
+            "version": app_meta.get("version", ""),
+            "build": app_meta.get("build", ""),
             "source_app_id": app_id, "cert_id": cert_id,
             "owner": app_meta.get("owner", ""),
             "cert_cn": cert_meta.get("cert", {}).get("cn", ""),
             "profile_name": cert_meta.get("profile", {}).get("profile_name", ""),
-            "file_size": out_ipa.stat().st_size,
-            "sha256": sha256_file(out_ipa),
+            "file_size": file_size,
+            "sha256": sha,
             "signed_at": now_iso(),
             "source_bundle_id": app_meta.get("bundle_id", ""),
         }
@@ -1185,13 +1249,13 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 return self.send_json(200, {"base_url": cfg.get("base_url", ""),
                                             "auth_enabled": bool(cfg.get("admin_token"))})
             if method == "GET" and path == "/api/apps":
-                apps = [{k: v for k, v in a.items() if k != "owner"} for a in list_meta(APPS_DIR) if self.app_allowed(a)]
+                apps = [{k: v for k, v in a.items() if k != "owner"} for a in get_apps_cached() if self.app_allowed(a)]
                 return self.send_json(200, {"apps": apps})
             if method == "GET" and path == "/api/certs":
-                return self.send_json(200, {"certs": [public_cert(c) for c in list_meta(CERTS_DIR)]})
+                return self.send_json(200, {"certs": [public_cert(c) for c in get_certs_cached()]})
             if method == "GET" and path == "/api/signed":
                 return self.send_json(200, {"signed": [
-                    {k: v for k, v in s.items() if k != "owner"} for s in list_meta(SIGNED_DIR) if self.app_allowed(s)]})
+                    {k: v for k, v in s.items() if k != "owner"} for s in get_signed_cached() if self.app_allowed(s)]})
             m = re.match(r"^/api/jobs/([0-9a-f]{32})$", path)
             if method == "GET" and m:
                 jid = m.group(1)
