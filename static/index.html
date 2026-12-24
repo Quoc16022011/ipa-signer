@@ -794,11 +794,10 @@ function syncBundle(){
   const inp = $("#signBundle"), hint = $("#bundleHint");
   const fixed = !manual && c && c.fixed_bundle_id;
   inp.readOnly = false;
+  inp.value = a ? a.bundle_id : "";
   inp.placeholder = "vd: com.tenban.myapp";
-  const def = fixed ? c.fixed_bundle_id : (a ? a.bundle_id : "");
-  if (LAST_BUNDLE_APP !== SEL_APP || !inp.value) inp.value = def;
   if (fixed){
-    hint.innerHTML = `Profile này gốc <b>cố định</b> Bundle ID <b>${esc(c.fixed_bundle_id)}</b> — sửa được, nhưng khác AppID gốc thì iPhone có thể không cài được.`;
+    hint.innerHTML = `Lưu ý: Profile này cố định AppID <b>${esc(c.fixed_bundle_id)}</b> — iOS có thể từ chối cài nếu ký khác Bundle ID.`;
   } else {
     hint.textContent = manual
       ? "Chứng chỉ tự nhập: đặt Bundle ID khớp AppID trong profile (wildcard thì đặt gì cũng được)."
