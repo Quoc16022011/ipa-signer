@@ -378,6 +378,9 @@ details.faq-item[open]>summary{margin-bottom:0}
         <button class="modal-close" id="dnsModalClose" type="button" aria-label="Đóng">×</button>
       </div>
       <div class="modal-body">
+        <div class="tip-box">
+          💡 <strong>Lưu ý chọn chứng chỉ & DNS:</strong> DNS chống thu hồi <strong>chỉ dành cho các chứng chỉ free trên web</strong>. Nếu bạn dùng <strong>chứng chỉ tự mua</strong> thì không cần cài DNS. Với cert free trên web, những cert còn nhãn <strong>Hoạt động</strong> có thể dùng thẳng <strong>không cần DNS</strong> cho đến khi bị Apple thu hồi — hãy ưu tiên dùng chúng trước, nhưng vẫn nên cài sẵn DNS để khi bị thu hồi app vẫn mở được bình thường.
+        </div>
         <ol class="guide-steps">
           <li>Mở bằng <b>Safari</b>, bấm <b>Tải DNS</b> → <b>Cho phép</b>.</li>
           <li>Vào <b>Cài đặt → Hồ sơ đã tải về → Cài đặt</b>.</li>
@@ -465,7 +468,7 @@ details.faq-item[open]>summary{margin-bottom:0}
         <div><label>File .p12</label><input type="file" id="p12File" accept=".p12"></div>
         <div><label>File .mobileprovision</label><input type="file" id="mpFile" accept=".mobileprovision,.provisionprofile"></div>
       </div>
-      <label>Mật khẩu .p12</label><input id="certPw" type="password" maxlength="200" autocomplete="current-password" placeholder="Mật khẩu của file .p12">
+      <label>Mật khẩu .p12</label><input id="certPw" type="password" maxlength="200" autocomplete="new-password" placeholder="Mật khẩu của file .p12">
       <div class="hint">Cert tự nhập chỉ dùng để ký 1 lần và tự xoá khỏi máy chủ ngay sau khi ký (kể cả khi ký lỗi).</div>
     </div>
 
@@ -476,7 +479,8 @@ details.faq-item[open]>summary{margin-bottom:0}
       <summary>Tuỳ chọn nâng cao</summary>
 
       <div class="grid2">
-        <div><label>Tên app mới (tuỳ chọn)</label><input id="signAppName" maxlength="100" placeholder="Giữ nguyên nếu để trống"></div>
+        <div><label for="signAppName">Tên app mới (tuỳ chọn)</label><input id="signAppName" maxlength="100" placeholder="Giữ nguyên nếu để trống"></div>
+        <div><label for="signAppVersion">Version mới (tuỳ chọn)</label><input id="signAppVersion" maxlength="50" placeholder="Giữ nguyên nếu để trống"></div>
       </div>
 
       <label for="signIcon">Đổi icon app</label>
@@ -486,7 +490,7 @@ details.faq-item[open]>summary{margin-bottom:0}
         <span class="grow m" id="iconInfo"></span>
         <button class="btn ghost" id="iconClear" type="button">Bỏ chọn</button>
       </div>
-      <div class="hint" id="iconHint">PNG (JPEG/WebP nếu máy chủ có Pillow), tối đa 5 MB. Icon được thay vào app trước khi ký.</div>
+      <div class="hint" id="iconHint">PNG/JPEG/WebP, tối đa 5 MB. Icon được thay vào app trước khi ký.</div>
 
       <label for="signTweak">Chèn tweak (.dylib / .deb)</label>
       <input type="file" id="signTweak" accept=".dylib,.deb">
@@ -546,6 +550,7 @@ details.faq-item[open]>summary{margin-bottom:0}
           <button type="button" class="pill" data-cert-filter="revoked">Thu hồi · cần DNS</button>
         </div>
       </div>
+      <div class="hint" style="font-size:12px;color:var(--mut);margin:6px 0 8px;">💡 DNS chỉ cần cho <strong>cert free trên web</strong> (cert tự mua không cần). Cert <strong>Hoạt động</strong> dùng thẳng được — nên cài DNS để giữ app khi bị thu hồi. <a href="#" id="dnsTipLink" style="cursor:pointer;color:var(--accent);text-decoration:underline;">Xem hướng dẫn</a></div>
       <div id="certList"></div>
     </details>
   </div>
@@ -601,7 +606,7 @@ details.faq-item[open]>summary{margin-bottom:0}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shortCert = s => String(s || "").replace(/^iPhone Distribution:\s*/i, "");
-let APPS = [], CERTS = [], BASE_URL = location.origin, SEL_APP = null, polling = null;
+let APPS = [], CERTS = [], BASE_URL = location.origin, SEL_APP = null, polling = null, lastLogSig = null;
 let MAX_UPLOAD_MB = 400, SIGNED_TTL = 900, TWEAK_ID = null, countdownTimer = null;
 function isExpired(c){
   const t = Date.now();
@@ -718,6 +723,12 @@ const certBadge = c => c.revoked === false
     : `<span class="badge">● Chưa rõ</span>`;
 let CERT_FILTER = "all";
 const certRank = c => c.revoked === false ? 0 : c.revoked === true ? 2 : 1;
+// helper: ghi số phân biệt cho cert trùng tên
+function certDisplayName(c, idx, total){
+  const name = shortCert(c.cert_cn || c.name);
+  if (total > 1) return name + " #" + idx;
+  return name;
+}
 function renderCerts(){
   const live = CERTS.filter(c => !isExpired(c));
   const nActive = live.filter(c => c.revoked === false).length;
@@ -733,13 +744,20 @@ function renderCerts(){
     .sort((a, b) => certRank(a) - certRank(b)
       || (Date.parse(b.uploaded_at) || 0) - (Date.parse(a.uploaded_at) || 0)
       || (Date.parse(b.cert_expires) || 0) - (Date.parse(a.cert_expires) || 0));
+  // đếm trùng tên
+  const nameCount = {};
+  shown.forEach(c => { const n = shortCert(c.cert_cn || c.name); nameCount[n] = (nameCount[n]||0)+1; });
+  const nameSeen = {};
   $("#certList").innerHTML = shown.length ? shown.map(c => {
     const exp = fmtDate(c.profile_expires || c.cert_expires);
     const kind = c.fixed_bundle_id ? `Cố định: ${esc(c.fixed_bundle_id)}` : "Wildcard";
     const rev = c.revocation_detail ? " · " + esc(fmtDateText(c.revocation_detail)) : "";
+    const n = shortCert(c.cert_cn || c.name);
+    let disp = n;
+    if (nameCount[n] > 1){ nameSeen[n] = (nameSeen[n]||0)+1; disp = n + " #" + nameSeen[n]; }
     return `
    <div class="card cert-row" style="margin-bottom:8px"><div class="row"><div class="grow">
-    <div class="t" style="font-size:14px">${esc(shortCert(c.cert_cn || c.name))} ${certBadge(c)}</div>
+    <div class="t" style="font-size:14px">${esc(disp)} ${certBadge(c)}</div>
     <div class="m">${kind}${exp ? " · Hết hạn " + exp : ""}${rev}</div>
    </div></div></div>`;
   }).join("")
@@ -780,8 +798,16 @@ function renderSign(){
   if (!app) return;
   const usable = CERTS.filter(c => !isExpired(c));
   const prev = $("#signCert").value;
+  const _nc = {};
+  usable.forEach(c => { const n=shortCert(c.cert_cn||c.name); _nc[n]=(_nc[n]||0)+1; });
+  const _ns = {};
   $("#signCert").innerHTML = usable.length
-    ? usable.map(c => `<option value="${c.id}">${esc(shortCert(c.cert_cn || c.name))}${c.revoked === false ? " · chưa bị thu hồi" : c.revoked === true ? " · cần dns" : ""}</option>`).join("")
+    ? usable.map(c => {
+        const n = shortCert(c.cert_cn || c.name);
+        let disp = n;
+        if (_nc[n] > 1){ _ns[n]=(_ns[n]||0)+1; disp = n + " #" + _ns[n]; }
+        return `<option value="${c.id}">${esc(disp)}${c.revoked === false ? " · chưa bị thu hồi" : c.revoked === true ? " · cần dns" : ""}</option>`;
+      }).join("")
     : `<option value="">(chưa có chứng chỉ nào)</option>`;
   if (prev && usable.some(c => c.id === prev)) $("#signCert").value = prev;
   syncBundle();
@@ -927,11 +953,13 @@ function signStep(p){
 }
 
 $("#signBtn").addEventListener("click", async () => {
+  $("#signBtn").disabled = false;
   hideMsgs();
   const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
   let certId = $("#signCert").value;
   const desiredBundle = $("#signBundle").value.trim();
   const desiredName = $("#signAppName").value.trim();
+  const desiredVersion = $("#signAppVersion").value.trim();
   if (manual){
     const p12 = $("#p12File").files[0], mp = $("#mpFile").files[0], pw = $("#certPw").value;
     if(!p12 || !mp) return showErr("Chọn đủ file .p12 và .mobileprovision.");
@@ -952,10 +980,11 @@ $("#signBtn").addEventListener("click", async () => {
     try{
       const fd = new FormData(); fd.append("icon", ICON_FILE);
       const j = await uploadTo("/api/icons/upload", fd);
-      iconId = j.iconId || "";
+      iconId = j.iconId || j.icon_id || "";
+      $("#signBtn").disabled = false;
     }catch(e){ $("#signBtn").disabled = false; return showErr(e.message); }
   }
-  const body = {appId: SEL_APP, certId, bundleId: desiredBundle, appName: desiredName,
+  const body = {appId: SEL_APP, certId, bundleId: desiredBundle, appName: desiredName, bundleVersion: desiredVersion,
                 cleanup: true, ephemeralCert: manual, iconId, tweakId: TWEAK_ID || undefined,
                 removeExtensions: $("#optRemoveExt").checked, fileSharing: $("#optFileSharing").checked};
   $("#signBtn").disabled = true; $("#signBtn").textContent = "Đang ký…";
@@ -968,6 +997,7 @@ $("#signBtn").addEventListener("click", async () => {
     const j = await api("/api/sign", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
     clearInterval(polling);
     polling = setInterval(async () => {
+      if (document.hidden) return;
       try{
         const job = await api("/api/jobs/" + j.jobId);
         const p = job.progress || 0;
@@ -1105,8 +1135,13 @@ $("#copyStkBtn").addEventListener("click", async () => {
     btn.style.borderColor = "#264b34";
     setTimeout(() => { btn.textContent = "Copy STK"; btn.style.color = ""; btn.style.borderColor = ""; }, 2000);
   };
-  try{ await navigator.clipboard.writeText(stk); showOk("Đã copy STK: " + stk); copied(); }
-  catch(e){ prompt("Copy số tài khoản:", stk); showOk("STK: " + stk); }
+  try{ await navigator.clipboard.writeText(stk); copied(); }
+  catch(e){ prompt("Copy số tài khoản:", stk); }
+  const t = document.createElement("div");
+  t.textContent = "Đã copy STK: " + stk;
+  t.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2a1f;color:#4ade80;padding:8px 14px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.4)";
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
 });
 document.querySelectorAll('a[href="#donateCard"]').forEach(a => a.addEventListener("click", () => { $("#donateDetails").open = true; }));
 renderHistory();
