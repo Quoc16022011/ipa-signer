@@ -1152,6 +1152,14 @@ class Handler(BaseHTTPRequestHandler):
                 if p.exists():
                     return self.send_bytes(200, p.read_bytes(), "text/html; charset=utf-8")
                 return self.send_json(404, {"error": f"Thiếu static{path}.html"})
+            if method in ("GET", "HEAD") and path == "/robots.txt":
+                body = b"User-agent: *\nDisallow: /api/\n\nSitemap: https://domod.qd.je/sitemap.xml\n"
+                return self.send_bytes(200, body, "text/plain; charset=utf-8")
+            if method in ("GET", "HEAD") and path == "/sitemap.xml":
+                body = (b'<?xml version="1.0" encoding="UTF-8"?>\n'
+                        b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                        b'<url><loc>https://domod.qd.je/</loc></url></urlset>\n')
+                return self.send_bytes(200, body, "application/xml; charset=utf-8")
             # trang chủ
             if method == "GET" and path == "/":
                 if STATIC_IDX.exists():
