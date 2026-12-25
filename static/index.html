@@ -396,6 +396,7 @@ details.acc.faq-item[open] > .faq-body,
 .col-l,.col-r{min-width:0;display:flex;flex-direction:column;gap:16px}
 .col-l>*,.col-r>*{margin:0!important}
 @media(min-width:960px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+@media(min-width:960px){.cols:not(:has(#signCard:not(.hide))){grid-template-columns:minmax(0,1fr)}.cols:not(:has(#signCard:not(.hide))) .col-r{display:none}}
 .card{box-shadow:none}
 .card:has(.sec-title){padding:22px}
 .sec-title{font-size:16px;margin-bottom:16px}
@@ -654,7 +655,7 @@ details.acc.faq-item[open] > .faq-body,
         </div>
       </div>
       <div class="dns-tip-bar">
-        <span><svg class="ti" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> DNS chỉ cho <b>cert free trên web</b> (cert tự mua không cần). Cert <b>Hoạt động</b> dùng thẳng được tới khi bị thu hồi.</span>
+        <span><svg class="ti" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> DNS chỉ cho <b>cert bị thu hồi trên web</b> (cert tự mua không cần). Cert <b>Hoạt động</b> dùng thẳng được tới khi bị thu hồi.</span>
         <a href="#" id="dnsTipLink" style="white-space:nowrap;flex-shrink:0;">Xem hướng dẫn</a>
       </div>
       <div id="certList"></div>
