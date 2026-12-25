@@ -1160,6 +1160,11 @@ class Handler(BaseHTTPRequestHandler):
                         b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                         b'<url><loc>https://domod.qd.je/</loc></url></urlset>\n')
                 return self.send_bytes(200, body, "application/xml; charset=utf-8")
+            if method in ("GET", "HEAD") and path == "/favicon.svg":
+                body = (b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+                        b'<rect width="48" height="48" rx="11" fill="#fff"/>'
+                        b'<path fill="#090909" d="M14 11h9c9 0 14 5 14 13s-5 13-14 13h-9zm7 6v14h2c5 0 7-2.500 7-7s-2-7-7-7z"/></svg>')
+                return self.send_bytes(200, body, "image/svg+xml")
             # trang chủ
             if method == "GET" and path == "/":
                 if STATIC_IDX.exists():
