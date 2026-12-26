@@ -1046,15 +1046,13 @@ function syncBundle(){
   const a = APPS.find(x => x.id === SEL_APP);
   const inp = $("#signBundle"), hint = $("#bundleHint");
   inp.readOnly = false;
-  const fixed = !manual && c && c.fixed_bundle_id;
-  /* cert tự nhập chưa đọc được profile ở trình duyệt: để trống, máy chủ lấy ID của cert (hoặc của IPA nếu wildcard) */
-  inp.value = manual ? "" : fixed || (a ? a.bundle_id : "");
-  inp.placeholder = manual ? "Để trống = tự chọn theo cert" : "vd: com.tenban.myapp";
+  inp.value = a ? a.bundle_id : "";
+  inp.placeholder = "vd: com.tenban.myapp";
   if (manual){
-    hint.textContent = "Chứng chỉ tự nhập: để trống là đúng cho hầu hết trường hợp. Nếu tự đặt, phải khớp AppID trong profile."
+    hint.textContent = "Mặc định theo Bundle ID của IPA, có thể đổi."
   } else {
-    hint.textContent = fixed
-      ? "Đã điền theo cert cố định. Đổi ID khác có thể không cài được."
+    hint.textContent = c && c.fixed_bundle_id
+      ? "Mặc định theo IPA. Cert cố định: thông báo đẩy và vài tính năng gắn với ID có thể không chạy."
       : "Profile wildcard: có thể đặt Bundle ID bất kỳ.";
   }
   LAST_BUNDLE_APP = SEL_APP;
