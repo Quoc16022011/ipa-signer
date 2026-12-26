@@ -1051,7 +1051,9 @@ function syncBundle(){
   if (manual){
     hint.textContent = "Chứng chỉ tự nhập: đặt Bundle ID khớp AppID trong profile (wildcard thì đặt gì cũng được)."
   } else {
-    hint.textContent = "Profile wildcard: có thể đặt Bundle ID bất kỳ.";
+    hint.textContent = c && c.fixed_bundle_id
+      ? `Cert này cố định cho ${c.fixed_bundle_id}. Đặt Bundle ID khác có thể không cài được.`
+      : "Profile wildcard: có thể đặt Bundle ID bất kỳ.";
   }
   LAST_BUNDLE_APP = SEL_APP;
 }
