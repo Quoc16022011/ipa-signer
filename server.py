@@ -17,6 +17,8 @@ DATA = ROOT / "data"
 APPS_DIR, CERTS_DIR, SIGNED_DIR, WORK_DIR = DATA / "apps", DATA / "certs", DATA / "signed", DATA / "work"
 # bản đã ký chỉ sống tạm để cài: tự xoá sau TTL (mặc định 15 phút, đổi bằng biến môi trường SIGNED_TTL)
 SIGNED_TTL = int(os.environ.get("SIGNED_TTL", "900"))
+# IPA gốc người dùng tải lên tự xoá sau APP_TTL giây (mặc định 24 giờ, 0 = giữ mãi)
+APP_TTL = int(os.environ.get("APP_TTL", "86400"))
 
 # log xoay vòng nhỏ gọn: mặc định 512 KB × 3 bản cũ (~2 MB) — đủ để xem khi user báo lỗi
 LOG_DIR = ROOT / "logs"
@@ -56,6 +58,14 @@ def purge_signed():
             try:
                 if p.is_file() and p.stat().st_mtime < tmp_cutoff:
                     p.unlink()
+            except OSError:
+                pass
+    if APP_TTL > 0:
+        for d in APPS_DIR.glob("*"):
+            try:
+                if d.is_dir() and d.stat().st_mtime < time.time() - APP_TTL and (read_meta(APPS_DIR, d.name) or {}).get("owner"):
+                    shutil.rmtree(d, ignore_errors=True)
+                    removed = True
             except OSError:
                 pass
     if removed:
@@ -284,6 +294,15 @@ def macho_archs(f) -> list:
         archs.append(name)
     return archs
 
+def icon_entries(info: dict):
+    """CFBundlePrimaryIcon của iPhone/iPad; bỏ qua giá trị sai kiểu trong Info.plist."""
+    for keyset in ("CFBundleIcons", "CFBundleIcons~ipad"):
+        icons = info.get(keyset)
+        prim = icons.get("CFBundlePrimaryIcon") if isinstance(icons, dict) else None
+        if isinstance(prim, dict):
+            files = prim.get("CFBundleIconFiles")
+            yield [str(f) for f in files] if isinstance(files, list) else [], str(prim.get("CFBundleIconName") or "")
+
 def parse_ipa(path: Path) -> dict:
     """Return metadata (+ icon bytes info). Raises ValueError with VN message."""
     import plistlib
@@ -316,9 +335,8 @@ def parse_ipa(path: Path) -> dict:
         # icon: từ CFBundleIcons, hoặc AppIcon*.png lớn nhất ở root app
         icon_name = None
         cand_names = []
-        for keyset in ("CFBundleIcons", "CFBundleIcons~ipad"):
-            prim = (info.get(keyset) or {}).get("CFBundlePrimaryIcon") or {}
-            cand_names += prim.get("CFBundleIconFiles") or []
+        for files, _name in icon_entries(info):
+            cand_names += files
         root_files = [n for n in names if n.startswith(root) and "/" not in n[len(root):] and n.lower().endswith(".png")]
         for base in cand_names:
             hits = [n for n in root_files if Path(n).stem.startswith(base)]
@@ -429,11 +447,10 @@ def replace_app_icons(ipa_path: Path, icon_png: bytes) -> int:
             except Exception:
                 continue
             bases = []
-            for keyset in ("CFBundleIcons", "CFBundleIcons~ipad"):
-                prim = (info.get(keyset) or {}).get("CFBundlePrimaryIcon") or {}
-                bases += prim.get("CFBundleIconFiles") or []
-                if prim.get("CFBundleIconName"):
-                    bases.append(prim["CFBundleIconName"])
+            for files, name in icon_entries(info):
+                bases += files
+                if name:
+                    bases.append(name)
             bases = [str(b).removesuffix(".png") for b in bases]
             for n in names:
                 if not n.startswith(root) or "/" in n[len(root):] or not n.lower().endswith(".png"):
@@ -578,6 +595,7 @@ def import_cert_bytes(p12_bytes: bytes, mp_bytes: bytes, password: str, name: st
     dest = CERTS_DIR / _id
     (dest / "cert.p12").write_bytes(p12_bytes)
     (dest / "cert.mobileprovision").write_bytes(mp_bytes)
+    threading.Thread(target=check_revocation, args=(meta,), daemon=True).start()
     return public_cert(meta)
 
 def cert_status(prof: dict, ci: dict) -> str:
@@ -681,25 +699,28 @@ def save_revocation():
     except OSError:
         pass
 
-def refresh_revocation():
-    """Chạy nền lúc khởi động: cập nhật trạng thái thu hồi cho mọi cert (background thread)."""
-    load_revocation()
-    for meta in list_meta(CERTS_DIR):
-        res = None
-        for attempt in range(2):
-            res = ocsp_check(meta)
-            if res.get("revoked") is not None:
-                break
-            time.sleep(1)
-        if res is None:
-            res = {"revoked": None, "detail": "lỗi kiểm tra", "checked_at": now_iso()}
+REVOCATION_LOCK = threading.Lock()
+
+def check_revocation(meta: dict):
+    res = None
+    for attempt in range(2):
+        res = ocsp_check(meta)
+        if res.get("revoked") is not None:
+            break
+        time.sleep(1)
+    with REVOCATION_LOCK:
         prev = REVOCATION.get(meta["id"]) or {}
         if prev.get("revoked") is not None and res.get("revoked") is None:
             res = {**prev, "checked_at": res.get("checked_at", now_iso())}
         REVOCATION[meta["id"]] = res
         save_revocation()
-        print(f"revocation: {meta.get('name', meta['id'])[:40]} -> "
-              f"{'REVOKED' if res['revoked'] else 'GOOD' if res['revoked'] is False else '?'} {res['detail']}")
+    print(f"revocation: {meta.get('name', meta['id'])[:40]} -> "
+          f"{'REVOKED' if res['revoked'] else 'GOOD' if res['revoked'] is False else '?'} {res['detail']}")
+
+def refresh_revocation():
+    """Chạy nền lúc khởi động: cập nhật trạng thái thu hồi cho mọi cert (background thread)."""
+    for meta in list_meta(CERTS_DIR):
+        check_revocation(meta)
 
 
 # ---------------------------------------------------------------- signing
@@ -941,6 +962,9 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
                 try: p.unlink()
                 except OSError: pass
         shutil.rmtree(work, ignore_errors=True)
+        # cert tự nhập (có owner) chỉ dùng cho lần ký này; cert chung không bao giờ bị xoá ở đây
+        if ephemeral_cert and (read_meta(CERTS_DIR, cert_id) or {}).get("owner"):
+            delete_entity(CERTS_DIR, cert_id)
 
 def manifest_for(rec: dict, base: str) -> bytes:
     import plistlib
@@ -983,6 +1007,55 @@ def parse_multipart(body: bytes, content_type: str):
         else:
             parts[name] = data.decode("utf-8", "replace")
     return parts, files
+
+def stream_multipart_file(rfile, length: int, content_type: str, fields: tuple, dest: Path):
+    """Đọc multipart theo khúc, ghi file của field trong `fields` vào dest. Trả về tên file hoặc None."""
+    m = re.search(r'boundary=(?:"([^"]+)"|([^;\s]+))', content_type or "")
+    if not m: raise ValueError("Thiếu multipart boundary.")
+    delim = b"\r\n--" + (m.group(1) or m.group(2)).strip().encode()
+    buf = bytearray(b"\r\n")
+    left = length
+
+    def fill():
+        nonlocal left
+        chunk = rfile.read(min(65536, left)) if left else b""
+        if not chunk: raise ValueError("Dữ liệu tải lên bị thiếu, hãy thử lại.")
+        left -= len(chunk)
+        buf.extend(chunk)
+
+    def until(token: bytes, out=None, limit: int = 0):
+        while True:
+            i = buf.find(token)
+            if i >= 0:
+                if out: out.write(buf[:i])
+                head = bytes(buf[:i]) if limit else b""
+                del buf[:i + len(token)]
+                return head
+            keep = len(token) - 1
+            if limit:
+                if len(buf) > limit: raise ValueError("Dữ liệu multipart không hợp lệ.")
+            elif len(buf) > keep:
+                if out: out.write(buf[:-keep])
+                del buf[:-keep]
+            fill()
+
+    found = None
+    until(delim)
+    while True:
+        while len(buf) < 2: fill()
+        if buf[:2] == b"--": break
+        headers = until(b"\r\n\r\n", limit=65536).decode("utf-8", "replace")
+        name_m = re.search(r'\bname="([^"]+)"', headers)
+        file_m = re.search(r'filename="([^"]*)"', headers)
+        if not found and name_m and name_m.group(1) in fields and file_m and file_m.group(1):
+            with open(dest, "wb") as out:
+                until(delim, out)
+            found = file_m.group(1)
+        else:
+            until(delim)
+    while left:
+        buf.clear(); fill()
+    return found
 
 # ---------------------------------------------------------------- seed from ./input
 def seed_from_input():
@@ -1055,8 +1128,11 @@ class Handler(BaseHTTPRequestHandler):
         self._body_read = True
         try: n = int(self.headers.get("Content-Length") or 0)
         except ValueError: n = -1
-        if 0 <= n <= 1024 * 1024:
-            self.rfile.read(n)
+        if 0 <= n <= MAX_BODY + 32 * 1024 * 1024:
+            while n > 0:
+                chunk = self.rfile.read(min(65536, n))
+                if not chunk: break
+                n -= len(chunk)
         else:
             self.send_header("Connection", "close")
 
@@ -1089,7 +1165,7 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             pass
 
-    def read_body(self) -> bytes:
+    def body_length(self) -> int:
         raw_len = self.headers.get("Content-Length") or "0"
         try:
             n = int(raw_len)
@@ -1099,6 +1175,10 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("Content-Length không hợp lệ.")
         if n > MAX_BODY:
             raise ValueError(f"File quá lớn (giới hạn {MAX_BODY // (1024 * 1024)} MB).")
+        return n
+
+    def read_body(self) -> bytes:
+        n = self.body_length()
         self._body_read = True
         return self.rfile.read(n) if n else b""
 
@@ -1166,6 +1246,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(401, {"error": "Cần admin token (nhập ở mục Cài đặt).", "needToken": True})
         return False
 
+    def read_json(self) -> dict:
+        try: obj = json.loads(self.read_body().decode("utf-8") or "{}")
+        except json.JSONDecodeError: obj = None
+        if not isinstance(obj, dict): raise ValueError("Dữ liệu gửi lên không hợp lệ.")
+        return obj
+
     # ---------- routing
     def do_GET(self): self.route()
     def do_POST(self): self.route()
@@ -1175,7 +1261,7 @@ class Handler(BaseHTTPRequestHandler):
     def route(self):
         u = urlparse(self.path)
         path = u.path
-        method = self.command
+        method = "GET" if self.command == "HEAD" else self.command
         self._sid = self._new_sid = None
         self._body_read = False
         try:
@@ -1323,7 +1409,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
             # API POST cấu hình
             if method == "POST" and path == "/api/config":
                 if not self.require_admin(): return
-                body = json.loads(self.read_body().decode("utf-8") or "{}")
+                body = self.read_json()
                 cfg = load_config()
                 if "base_url" in body: cfg["base_url"] = str(body.get("base_url") or "").strip().rstrip("/")
                 if body.get("admin_token"): cfg["admin_token"] = str(body["admin_token"]).strip()
@@ -1334,16 +1420,24 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
             # upload IPA
             if method == "POST" and path == "/api/apps/upload":
                 if not self.require_auth(): return
-                parts, files = parse_multipart(self.read_body(), self.headers.get("Content-Type"))
-                f = files.get("file") or files.get("ipa")
-                if not f: return self.send_json(400, {"error": "Thiếu file IPA (field 'file')."})
-                fname, data = f
-                if not fname.lower().endswith((".ipa", ".zip")):
-                    return self.send_json(400, {"error": "Chỉ nhận file .ipa hoặc .zip."})
+                tmp = WORK_DIR / f"up-{uuid.uuid4().hex}.ipa"
+                WORK_DIR.mkdir(parents=True, exist_ok=True)
                 try:
-                    meta = import_app_bytes(data, fname)
-                except ValueError as e:
-                    return self.send_json(400, {"error": str(e)})
+                    length = self.body_length()
+                    # lỗi giữa chừng thì phần body còn lại không đọc được nữa: đóng kết nối
+                    self._body_read = self.close_connection = True
+                    fname = stream_multipart_file(self.rfile, length, self.headers.get("Content-Type"), ("file", "ipa"), tmp)
+                    self.close_connection = False
+                    if not fname: return self.send_json(400, {"error": "Thiếu file IPA (field 'file')."})
+                    if not fname.lower().endswith((".ipa", ".zip")):
+                        return self.send_json(400, {"error": "Chỉ nhận file .ipa hoặc .zip."})
+                    try:
+                        meta = import_app_path(tmp, fname)
+                    except ValueError as e:
+                        return self.send_json(400, {"error": str(e)})
+                finally:
+                    try: tmp.unlink()
+                    except OSError: pass
                 meta["owner"] = self.sid()
                 store_meta(APPS_DIR, meta["id"], meta)
                 return self.send_json(200, {"ok": True, "app": {k: v for k, v in meta.items() if k != "owner"}})
@@ -1472,7 +1566,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
             # ký
             if method == "POST" and path == "/api/sign":
                 if not self.require_auth(): return
-                body = json.loads(self.read_body().decode("utf-8") or "{}")
+                body = self.read_json()
                 app_id = str(body.get("appId", "")).strip()
                 cert_id = str(body.get("certId", "")).strip()
                 bundle_id = str(body.get("bundleId", "")).strip()
@@ -1533,7 +1627,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
             return self.send_json(400, {"error": str(e)})
         except Exception as e:
             log.exception("HTTP 500 %s %s", getattr(self, "command", "?"), getattr(self, "path", "?"))
-            return self.send_json(500, {"error": f"Lỗi máy chủ: {e}"})
+            return self.send_json(500, {"error": "Lỗi máy chủ, hãy thử lại."})
 
 BLANK_PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
@@ -1550,6 +1644,7 @@ def main():
     for d in (APPS_DIR, CERTS_DIR, SIGNED_DIR, WORK_DIR):
         d.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=_purge_loop, daemon=True).start()
+    load_revocation()
     threading.Thread(target=refresh_revocation, daemon=True).start()
     if not CONFIG_PATH.exists():
         save_config(load_config())
