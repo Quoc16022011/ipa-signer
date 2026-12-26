@@ -549,6 +549,7 @@ details.acc.faq-item>summary::after,.cp-chev,.donate-arrow{transition-timing-fun
 @media(prefers-reduced-motion:reduce){
   .btn,.btn.primary,.btn.dns,#signBtn,details.acc>summary::after,.cp-chev,.donate-arrow{transition:none!important}
 }
+@media(max-width:430px){.cert-sum .sum-ic{display:none}.cert-sum .sum-title,.cert-sum .sum-sub{white-space:normal}.cert-sum .sum-title{font-size:14px}.stat{padding:4px 7px}}
 </style>
 </head>
 
@@ -720,7 +721,7 @@ details.acc.faq-item>summary::after,.cp-chev,.donate-arrow{transition-timing-fun
       <label class="check" for="optRemoveExt"><input type="checkbox" id="optRemoveExt"> Xoá Extensions / PlugIns (giảm lỗi cài trên một số cert free)</label>
     </details>
 
-    <div class="hint">IPA nguồn và cert tự nhập được tự xoá khỏi máy chủ ngay sau khi ký xong (kể cả khi lỗi). Link cài có hiệu lực tạm thời (~15 phút).</div>
+    <div class="hint">Cert tự nhập được xoá khỏi máy chủ ngay sau khi ký xong (kể cả khi lỗi). IPA bạn tải lên tự xoá sau 24 giờ. Link cài có hiệu lực tạm thời (~15 phút).</div>
 
     <div class="actions"><button class="btn primary" id="signBtn">Ký IPA</button></div>
 
@@ -953,11 +954,16 @@ const certBadge = c => c.revoked === false
     : `<span class="badge" style="color:#9ca3af;border-color:#374151">● Chưa rõ · cần DNS</span>`;
 let CERT_FILTER = "all";
 const certRank = c => c.revoked === false ? 0 : c.revoked === true ? 2 : 1;
-// helper: ghi số phân biệt cho cert trùng tên
-function certDisplayName(c, idx, total){
-  const name = shortCert(c.cert_cn || c.name);
-  if (total > 1) return name + " #" + idx;
-  return name;
+// id → tên hiển thị; cert trùng tên được đánh số, giống nhau ở mọi danh sách và bộ lọc
+function certNames(){
+  const live = CERTS.filter(c => !isExpired(c));
+  const total = {}, seen = {}, out = {};
+  live.forEach(c => { const n = shortCert(c.cert_cn || c.name); total[n] = (total[n]||0)+1; });
+  live.forEach(c => {
+    const n = shortCert(c.cert_cn || c.name);
+    out[c.id] = total[n] > 1 ? n + " #" + (seen[n] = (seen[n]||0)+1) : n;
+  });
+  return out;
 }
 function renderCerts(){
   const live = CERTS.filter(c => !isExpired(c));
@@ -975,17 +981,12 @@ function renderCerts(){
     .sort((a, b) => certRank(a) - certRank(b)
       || (Date.parse(b.uploaded_at) || 0) - (Date.parse(a.uploaded_at) || 0)
       || (Date.parse(b.cert_expires) || 0) - (Date.parse(a.cert_expires) || 0));
-  // đếm trùng tên
-  const nameCount = {};
-  shown.forEach(c => { const n = shortCert(c.cert_cn || c.name); nameCount[n] = (nameCount[n]||0)+1; });
-  const nameSeen = {};
+  const names = certNames();
   $("#certList").innerHTML = shown.length ? shown.map(c => {
     const exp = fmtDate(c.profile_expires || c.cert_expires);
     const kind = c.fixed_bundle_id ? `Cố định: ${esc(c.fixed_bundle_id)}` : "Wildcard";
     const rev = c.revocation_detail ? " · " + esc(fmtDateText(c.revocation_detail)) : "";
-    const n = shortCert(c.cert_cn || c.name);
-    let disp = n;
-    if (nameCount[n] > 1){ nameSeen[n] = (nameSeen[n]||0)+1; disp = n + " #" + nameSeen[n]; }
+    const disp = names[c.id];
     return `
    <div class="card cert-row" style="margin-bottom:8px"><div class="row"><div class="grow">
     <div class="t" style="font-size:14px">${esc(disp)} ${certBadge(c)}</div>
@@ -1029,15 +1030,10 @@ function renderSign(){
   if (!app) return;
   const usable = CERTS.filter(c => !isExpired(c));
   const prev = $("#signCert").value;
-  const _nc = {};
-  usable.forEach(c => { const n=shortCert(c.cert_cn||c.name); _nc[n]=(_nc[n]||0)+1; });
-  const _ns = {};
+  const names = certNames();
   $("#signCert").innerHTML = usable.length
     ? usable.map(c => {
-        const n = shortCert(c.cert_cn || c.name);
-        let disp = n;
-        if (_nc[n] > 1){ _ns[n]=(_ns[n]||0)+1; disp = n + " #" + _ns[n]; }
-        return `<option value="${c.id}">${esc(disp)}${c.revoked === false ? " · chưa bị thu hồi" : c.revoked === true ? " · cần dns" : ""}</option>`;
+        return `<option value="${c.id}">${esc(names[c.id])}${c.revoked === false ? " · chưa bị thu hồi" : c.revoked === true ? " · cần dns" : ""}</option>`;
       }).join("")
     : `<option value="">(chưa có chứng chỉ nào)</option>`;
   if (prev && usable.some(c => c.id === prev)) $("#signCert").value = prev;
@@ -1083,7 +1079,8 @@ function renderCertPicker(){
     return;
   }
   $("#cpDot").className = "cp-dot " + cpState(picked);
-  $("#cpName").textContent = shortCert(picked.cert_cn || picked.name);
+  const names = certNames();
+  $("#cpName").textContent = names[picked.id];
   const exp = fmtDate(picked.profile_expires || picked.cert_expires);
   $("#cpMeta").textContent = exp ? "HSD " + exp : "";
   $("#cpHint").textContent = cpKind(picked);
@@ -1099,7 +1096,7 @@ function renderCertPicker(){
     return `<div class="cp-row${c.id === picked.id ? " sel" : ""}" data-cert-id="${c.id}" role="option" aria-selected="${c.id === picked.id}">
       <span class="cp-dot ${st}"></span>
       <div class="cp-main">
-        <div class="cp-t1"><span class="cp-cn">${esc(shortCert(c.cert_cn || c.name))}</span> <span class="cp-badge ${st}">${cpLabel(c)}</span></div>
+        <div class="cp-t1"><span class="cp-cn">${esc(names[c.id])}</span> <span class="cp-badge ${st}">${cpLabel(c)}</span></div>
         <div class="cp-t2">${e ? "Hết hạn " + e : "Không rõ hạn"}${hint ? " · " + hint : ""}</div>
       </div>
     </div>`;
@@ -1183,7 +1180,29 @@ function signStep(p){
   return p >= 90 ? "Tạo link cài…" : "Đang ký…";
 }
 
+/* trình duyệt chỉ cho phát âm thanh / xin quyền thông báo từ thao tác của người dùng */
+let AUDIO = null;
+function prepareAlerts(){
+  try{ AUDIO = AUDIO || new (window.AudioContext || window.webkitAudioContext)(); AUDIO.resume(); }catch(e){}
+  try{ if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }catch(e){}
+}
+function alertDone(){
+  try{
+    [880, 1320].forEach((freq, i) => {
+      const o = AUDIO.createOscillator(), g = AUDIO.createGain(), t = AUDIO.currentTime + i * 0.16;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      o.connect(g); g.connect(AUDIO.destination); o.start(t); o.stop(t + 0.15);
+    });
+  }catch(e){}
+  try{
+    if (document.hidden && "Notification" in window && Notification.permission === "granted")
+      new Notification("Ký IPA xong", {body: "Bản ký sẵn sàng để cài đặt.", icon: "/favicon.svg"});
+  }catch(e){}
+}
+
 $("#signBtn").addEventListener("click", async () => {
+  prepareAlerts();
   $("#signBtn").disabled = false;
   hideMsgs();
   const manual = document.querySelector('input[name="certmode"]:checked').value === "manual";
@@ -1228,10 +1247,14 @@ $("#signBtn").addEventListener("click", async () => {
   try{
     const j = await api("/api/sign", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
     clearInterval(polling);
-    polling = setInterval(async () => {
-      if (document.hidden) return;
+    let busy = false, fails = 0;
+    const timer = polling = setInterval(async () => {
+      if (busy) return;
+      busy = true;
       try{
         const job = await api("/api/jobs/" + j.jobId);
+        if (timer !== polling) return;
+        fails = 0;
         const p = job.progress || 0;
         $("#signBar").style.width = p + "%";
         $("#signPct").textContent = p + "%";
@@ -1252,11 +1275,7 @@ $("#signBtn").addEventListener("click", async () => {
           $("#tweakHint").textContent = "Tuỳ chọn, tối đa 100 MB. Tweak được nhúng vào app trước khi ký.";
           $("#signState").textContent = "Ký xong";
           showOk("Ký thành công.");
-          try { new Audio("data:audio/wav;base64,UklGRlQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQwAAAAA//8AAP//AAD//wAA//8AAP//").play(); } catch(e){}
-          if (document.hidden && "Notification" in window){
-            if (Notification.permission === "granted") new Notification("Ký IPA xong", {body: "Bản ký sẵn sàng để cài đặt.", icon: "/donate-qr.jpg"});
-            else if (Notification.permission !== "denied") Notification.requestPermission();
-          }
+          alertDone();
           const res = job.result || {};
           showInstall(res);
           saveHistory({title: res.title || "", bundle_id: res.bundle_id || "", cert_cn: res.cert_cn || "", cert_id: res.cert_id || "", at: new Date().toISOString()});
@@ -1266,7 +1285,11 @@ $("#signBtn").addEventListener("click", async () => {
           $("#signTweak").value = ""; TWEAK_ID = null;
           showErr(job.error || "Ký thất bại — mở log kỹ thuật để xem chi tiết.");
         }
-      }catch(e){ clearInterval(polling); $("#signBtn").disabled=false; $("#signBtn").textContent = "Ký IPA"; $("#queueNote").classList.add("hide"); showErr(e.message); }
+      }catch(e){
+        // mạng chập chờn (nhất là khi quay lại tab): thử lại vài lần trước khi báo lỗi
+        if (++fails < 5) return;
+        clearInterval(timer); $("#signBtn").disabled=false; $("#signBtn").textContent = "Ký IPA"; $("#queueNote").classList.add("hide"); showErr(e.message);
+      }finally{ busy = false; }
     }, 600);
   }catch(e){ $("#signBtn").disabled=false; $("#signBtn").textContent = "Ký IPA"; showErr(e.message); }
 });
