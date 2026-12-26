@@ -1,1 +1,2 @@
 cryptography>=38
+Pillow>=10
