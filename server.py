@@ -748,7 +748,8 @@ def build_entitlements(cert_meta: dict, bundle_id: str) -> dict:
     prefix = cert_meta.get("profile", {}).get("app_id_prefix") or ""
     team = (ent.get("com.apple.developer.team-identifier")
             or cert_meta.get("profile", {}).get("team_identifier") or "")
-    if prefix and bundle_id:
+    # profile cố định AppID: giữ nguyên quyền của profile, Bundle ID của app được phép khác
+    if prefix and bundle_id and not cert_meta.get("profile", {}).get("fixed_bundle_id"):
         ent["application-identifier"] = f"{prefix}.{bundle_id}"
     if team:
         ent["com.apple.developer.team-identifier"] = team
@@ -805,7 +806,7 @@ def run_sign_job(jid: str, app_id: str, cert_id: str, bundle_id: str, app_name: 
         if fixed and bundle_id != fixed:
             log.warning("sign %s: bundle %s khác AppID gốc %s của profile", jid, bundle_id, fixed)
         if not bundle_id:
-            bundle_id = fixed or app_meta.get("bundle_id", "")
+            bundle_id = app_meta.get("bundle_id", "")
         password = dec_pw(cert_meta["password_enc"])
         cert_dir = CERTS_DIR / cert_id
         app_dir = APPS_DIR / app_id
@@ -1591,8 +1592,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                     return self.send_json(403, {"error": "IPA không thuộc phiên này."})
                 cert_meta = read_meta(CERTS_DIR, cert_id)
                 if not self.cert_allowed(cert_meta): return self.send_json(400, {"error": "Chứng chỉ không tồn tại."})
-                fixed = cert_meta.get("profile", {}).get("fixed_bundle_id")
-                if not bundle_id: bundle_id = fixed or app_meta.get("bundle_id", "")
+                if not bundle_id: bundle_id = app_meta.get("bundle_id", "")
                 jid = uuid.uuid4().hex
                 set_job(jid, status="running", progress=2, log=["Bắt đầu ký…"])
                 with JOBS_LOCK:
