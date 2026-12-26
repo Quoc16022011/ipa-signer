@@ -90,7 +90,8 @@ def purge_expired_and_dup_certs():
             continue
         key = (meta.get("cert", {}).get("cn") or "",
                meta.get("profile", {}).get("application_identifier") or "",
-               meta.get("profile", {}).get("expiration") or "")
+               meta.get("profile", {}).get("expiration") or "",
+               meta.get("owner") or "")
         groups.setdefault(key, []).append(meta)
     for group in groups.values():
         if len(group) < 2: continue
@@ -545,7 +546,7 @@ def load_p12(p12_bytes: bytes, password: str):
     except TypeError:
         return load_key_and_certificates(p12_bytes, password.encode())
 
-def import_cert_bytes(p12_bytes: bytes, mp_bytes: bytes, password: str, name: str) -> dict:
+def import_cert_bytes(p12_bytes: bytes, mp_bytes: bytes, password: str, name: str, owner: str = "") -> dict:
     if not password:
         raise ValueError("Thiếu mật khẩu .p12.")
     try:
@@ -571,6 +572,7 @@ def import_cert_bytes(p12_bytes: bytes, mp_bytes: bytes, password: str, name: st
         "uploaded_at": now_iso(),
         "p12_size": len(p12_bytes), "mp_size": len(mp_bytes),
         "status": cert_status(prof, ci),
+        "owner": owner,
     }
     store_meta(CERTS_DIR, _id, meta)
     dest = CERTS_DIR / _id
@@ -592,7 +594,7 @@ def cert_status(prof: dict, ci: dict) -> str:
     return "valid"
 
 def public_cert(meta: dict) -> dict:
-    m = {k: v for k, v in meta.items() if k != "password_enc"}
+    m = {k: v for k, v in meta.items() if k not in ("password_enc", "owner")}
     # gọn cho UI: thêm trường phẳng
     m["cert_cn"] = meta.get("cert", {}).get("cn", "")
     m["cert_expires"] = meta.get("cert", {}).get("not_after", "")
@@ -1106,7 +1108,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def sid(self) -> str:
         """ID ẩn danh theo trình duyệt (cookie HttpOnly) để cô lập IPA giữa các phiên."""
-        if not hasattr(self, "_sid"):
+        if not getattr(self, "_sid", None):
             m = re.search(r"(?:^|;\s*)sid=([0-9a-f]{32})", self.headers.get("Cookie") or "")
             self._sid = m.group(1) if m else uuid.uuid4().hex
             if not m:
@@ -1120,6 +1122,24 @@ class Handler(BaseHTTPRequestHandler):
             self._new_sid = None
         super().end_headers()
 
+    def is_admin(self) -> bool:
+        """localhost hoặc admin token đúng; chưa đặt token thì người ngoài không bao giờ là admin."""
+        if self.is_local_client(): return True
+        return bool(load_config().get("admin_token")) and self.authed()
+
+    def require_admin(self) -> bool:
+        if self.is_admin(): return True
+        self.send_json(401, {"error": "Cần admin token.", "needToken": True})
+        return False
+
+    def cert_allowed(self, meta) -> bool:
+        """Cert không có owner là cert chung của web; cert người dùng tự tải lên chỉ chủ của nó thấy."""
+        if not meta: return False
+        return not meta.get("owner") or self.is_admin() or meta["owner"] == self.sid()
+
+    def new_cert_owner(self) -> str:
+        return "" if self.is_admin() else self.sid()
+
     def app_allowed(self, meta) -> bool:
         """IPA chỉ thuộc về phiên đã upload; localhost và admin token hợp lệ xem được tất cả."""
         if not meta: return False
@@ -1127,11 +1147,9 @@ class Handler(BaseHTTPRequestHandler):
         if load_config().get("admin_token") and self.authed(): return True
         return meta.get("owner") == self.sid()
 
-    def require_auth(self, allow_first_token_set=False):
-        """True nếu được phép mutating. Chặn người lạ đặt token đầu tiên từ internet."""
+    def require_auth(self):
+        """True nếu được phép upload/ký."""
         if self.authed(): return True
-        if allow_first_token_set and not load_config().get("admin_token") and self.is_local_client():
-            return True
         self.send_json(401, {"error": "Cần admin token (nhập ở mục Cài đặt).", "needToken": True})
         return False
 
@@ -1145,6 +1163,7 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         path = u.path
         method = self.command
+        self._sid = self._new_sid = None
         try:
             # các trang HTML phụ (độc lập, mở được cả bằng file://)
             if method == "GET" and path in ("/dns-test", "/install-list"):
@@ -1252,8 +1271,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 return self.send_bytes(200, BLANK_PNG, "image/png")
             # API GET
             if method == "GET" and path == "/api/logs":
-                if not self.authed():
-                    return self.send_json(401, {"error": "Cần admin token.", "needToken": True})
+                if not self.require_admin(): return
                 fpath = LOG_DIR / "server.log"
                 if not fpath.exists():
                     return self.send_bytes(200, b"(chua co log)", "text/plain; charset=utf-8")
@@ -1275,7 +1293,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 apps = [{k: v for k, v in a.items() if k != "owner"} for a in get_apps_cached() if self.app_allowed(a)]
                 return self.send_json(200, {"apps": apps})
             if method == "GET" and path == "/api/certs":
-                return self.send_json(200, {"certs": [public_cert(c) for c in get_certs_cached()]})
+                return self.send_json(200, {"certs": [public_cert(c) for c in get_certs_cached() if self.cert_allowed(c)]})
             if method == "GET" and path == "/api/signed":
                 return self.send_json(200, {"signed": [
                     {k: v for k, v in s.items() if k != "owner"} for s in get_signed_cached() if self.app_allowed(s)]})
@@ -1290,7 +1308,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 return self.send_json(200, j)
             # API POST cấu hình
             if method == "POST" and path == "/api/config":
-                if not self.require_auth(allow_first_token_set=True): return
+                if not self.require_admin(): return
                 body = json.loads(self.read_body().decode("utf-8") or "{}")
                 cfg = load_config()
                 if "base_url" in body: cfg["base_url"] = str(body.get("base_url") or "").strip().rstrip("/")
@@ -1372,7 +1390,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 name = parts.get("name", "")
                 # hỗ trợ zip cert (p12+mp+readme) trong 1 file
                 try:
-                    meta = import_cert_bytes(p12[1], mp[1], pw, name)
+                    meta = import_cert_bytes(p12[1], mp[1], pw, name, self.new_cert_owner())
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
                 return self.send_json(200, {"ok": True, "cert": meta})
@@ -1403,7 +1421,8 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                     last_err = "Không mở được .p12 (sai mật khẩu?)."
                     for c in seen:
                         try:
-                            meta = import_cert_bytes(z.read(p12n), z.read(mpn), c, parts.get("name", "") or Path(zf[0]).stem)
+                            meta = import_cert_bytes(z.read(p12n), z.read(mpn), c, parts.get("name", "") or Path(zf[0]).stem,
+                                                     self.new_cert_owner())
                             return self.send_json(200, {"ok": True, "cert": meta})
                         except ValueError as e:
                             last_err = str(e)
@@ -1463,7 +1482,7 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                 if not self.app_allowed(app_meta):
                     return self.send_json(403, {"error": "IPA không thuộc phiên này."})
                 cert_meta = read_meta(CERTS_DIR, cert_id)
-                if not cert_meta: return self.send_json(400, {"error": "Chứng chỉ không tồn tại."})
+                if not self.cert_allowed(cert_meta): return self.send_json(400, {"error": "Chứng chỉ không tồn tại."})
                 fixed = cert_meta.get("profile", {}).get("fixed_bundle_id")
                 if not bundle_id: bundle_id = fixed or app_meta.get("bundle_id", "")
                 jid = uuid.uuid4().hex
@@ -1485,7 +1504,12 @@ a.btn{{display:block;margin-top:18px;background:#fff;color:#000;text-decoration:
                     if not self.require_auth(): return
                     kind_map = {"apps": APPS_DIR, "certs": CERTS_DIR, "signed": SIGNED_DIR}
                     kind_dir = kind_map[m.group(1)]
-                    if m.group(1) != "certs" and not self.app_allowed(read_meta(kind_dir, m.group(2))):
+                    allowed = self.cert_allowed if m.group(1) == "certs" else self.app_allowed
+                    meta = read_meta(kind_dir, m.group(2))
+                    # cert chung (không owner) chỉ admin được xoá
+                    if m.group(1) == "certs" and meta and not meta.get("owner"):
+                        allowed = lambda _m: self.is_admin()
+                    if not allowed(meta):
                         return self.send_json(403, {"error": "Không thuộc phiên này."})
                     if delete_entity(kind_dir, m.group(2)):
                         return self.send_json(200, {"ok": True})
