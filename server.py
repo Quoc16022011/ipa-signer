@@ -1043,10 +1043,22 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.discard_body()
         for k, v in (extra or {}).items(): self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
+
+    def discard_body(self):
+        """Trả lời mà chưa đọc body (bị từ chối): đọc bỏ hoặc đóng kết nối, để request sau không bị lẫn dữ liệu."""
+        if getattr(self, "_body_read", True): return
+        self._body_read = True
+        try: n = int(self.headers.get("Content-Length") or 0)
+        except ValueError: n = -1
+        if 0 <= n <= 1024 * 1024:
+            self.rfile.read(n)
+        else:
+            self.send_header("Connection", "close")
 
     def send_json(self, code, obj):
         self.send_bytes(code, json.dumps(obj, ensure_ascii=False).encode(), "application/json")
@@ -1087,6 +1099,7 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("Content-Length không hợp lệ.")
         if n > MAX_BODY:
             raise ValueError(f"File quá lớn (giới hạn {MAX_BODY // (1024 * 1024)} MB).")
+        self._body_read = True
         return self.rfile.read(n) if n else b""
 
     def is_local_client(self) -> bool:
@@ -1164,6 +1177,7 @@ class Handler(BaseHTTPRequestHandler):
         path = u.path
         method = self.command
         self._sid = self._new_sid = None
+        self._body_read = False
         try:
             # các trang HTML phụ (độc lập, mở được cả bằng file://)
             if method == "GET" and path in ("/dns-test", "/install-list"):
